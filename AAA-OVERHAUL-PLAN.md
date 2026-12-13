@@ -1,6 +1,6 @@
 # AAA Quality Overhaul Plan — Idle Cultivation
 
-Status: **approved 2026-12-13; Phase 1 and Phase 2 shipped (see sections 5–7).** The audit below describes the build before Phase 1.
+Status: **approved 2026-12-13; Phases 1, 2 and 4 shipped (see sections 5–8; Phase 3 art samples in review).** The audit below describes the build before Phase 1.
 Baseline: commit `20996d2` (published to GitHub Pages), save `v9` (`SAVE_VERSION 9`).
 Audit: headless Chromium at 1920×1080 over `file://`, using `test-fixtures/user-save-10258.txt`. For the raid and Jianghu shots, raids were unlocked (`nh.best` set to 60) and 7 allies were recruited, because the raw 10258 save hasn't unlocked raids and has no allies. Screenshots are in `/tmp/aaa-audit/` (outside the repo).
 
@@ -267,3 +267,24 @@ The user approved every recommendation ("Go for it", 2026-12-13). These are fina
 - **Fallback:** the footer has a new **Stage: Animated / Classic** toggle (localStorage idleCultivation.stage.v1). Classic, Effects Reduced/Off, no canvas, or no live fight all show the classic portrait cards with zero canvas work. requestAnimationFrame runs only while a stage is on screen and the tab is visible. It stops on hidden tabs, non-combat tabs and Classic.
 - **Phase 1 polish:** the collapsed Goal Strip has more top and bottom padding (18/17 px) so REALM / NEEDS / POWER clear the torn edge.
 - **Tests:** smoke 821/0. New checks confirm that stage.js loads without a DOM, hooks InkFX.tap, is a safe no-op in Node and requires cleanly, and that the stage, trib, nh, raid and sim results and the 108-fight raid snapshot are identical with it loaded. browser-check passes with 0 console errors.
+
+## 8. Phase 4 — shipped (v9.8): Wuxia soundscape and tactile feel
+
+- **audio.js** (window.InkAudio) is a Web Audio engine with no dependencies. Every sound is synthesised at play time, so there are no audio files and it works the same on GitHub Pages and file://. It loads in Node with no DOM or AudioContext. The AudioContext is only created on the first click or key press, so there are no autoplay warnings or console errors. The engine is **render-only**: it hears the same read-only event stream as InkFX and InkStage (a one-line InkFX.audioTap hook), only for the fight on screen. It never reacts to offline catch-up, simulators or a stalled frame (gaps over 1.5 s are ignored), and it never touches state, RNG or save v9.
+- **Settings** are stored per browser in localStorage under idleCultivation.audio.v1. SFX are on at 55%, music is off (35% when switched on), and master is at 80%. The lacquer-and-gold footer gains a Sound on/off mute button, a Master slider, SFX and Music toggles, and their own sliders with gold tracks. The audio context suspends while the tab is hidden and resumes when you come back.
+- **SFX:**
+  - Slashes: a soft metallic air swish. Each sound has its own cooldown, at least 220 ms (250 ms while fast-farming, where element layers are also thinned), and a voice budget allows at most 7 sounds per 0.5 s, so rapid stage clears never turn into noise.
+  - Elements: Metal is an inharmonic blade chime, Fire a warm whoosh with crackles, Water a pentatonic ripple, Wood a bamboo rustle with a woodblock, and Earth a deep stone thud.
+  - Crit (暴): a sub thump plus a sword ring.
+  - Guard: a jade or bronze bell.
+  - Heal and buff: rising guzheng plucks.
+  - Telegraph (危): a double war-drum hit plus a warning chime.
+  - Ultimate: a celestial gong with a qi swell.
+  - Loot and rare drops: jade chimes.
+  - Realm Breakthrough: a bronze temple gong, a thunder roll and a rising pentatonic chord.
+  - Boss/raid clear and achievements: a ceremonial chime cadence.
+  - Stagger, interrupt and ally cues, a soft hit-taken thud, and a woodblock tap on tabs and buttons.
+  - Everything runs through a compressor plus a small generated hall reverb.
+- **Music** (off by default) is generative D-E-G-A-B pentatonic: guzheng phrases on a stepwise walk with slow breathing rests, an occasional bamboo-flute line with vibrato, and a soft D/A drone that breathes through a slowly moving filter.
+- **Phase 2 caveat fixed:** on the animated stage the raid warning bar moves to the top-left of the portrait, so the 危 ground zone stays clear.
+- **Tests:** smoke 844/0, with 23 new audio checks covering loading without a DOM, defaults, mute, SFX off, master 0, clamping and persistence, settings kept out of the save, fast-farm throttling, the voice budget, and identical stage, trib, nh, raid and sim results plus the 108-fight raid snapshot. browser-check passes with 0 console errors. Chrome at 1920 and 1280 had 0 console errors, 0 failed requests and no audio warnings.

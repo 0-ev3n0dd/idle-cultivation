@@ -216,6 +216,7 @@
     var hidden = doc.hidden;
     var ev = G && G.vfxDrain ? G.vfxDrain() : [];
     if (API.tap) { try { API.tap(ev, surfaces, G); } catch (e) {} } // AAA Phase 2: the canvas stage reads the same events (render-only)
+    if (API.audioTap) { try { API.audioTap(ev, surfaces, G); } catch (e) {} } // AAA Phase 4: the soundscape hears them too (render-only)
     if (hidden || S.level === "off") { if (live.length || Object.keys(TRACK).length) clearAll(); return; }
     sweep();
     var gap = dt > 1500; // after a stall (background catch-up) only re-baseline

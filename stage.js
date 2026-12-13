@@ -52,7 +52,7 @@
   function layout(st) {
     var w = st.w, h = st.h, s = st.s, side = s.side === "R" ? 1 : 0;
     var er = Math.min(h * 0.33, w * 0.17);
-    return { w: w, h: h, gy: h * (s.mode === "raid" ? 0.78 : 0.88), px: w * (0.25 + side * 0.08), ph: h * 0.5, ex: w * 0.72, ey: h * 0.47, er: er };
+    return { w: w, h: h, gy: h * (s.mode === "raid" ? 0.86 : 0.88), px: w * (0.25 + side * 0.08), ph: h * 0.5, ex: w * 0.72, ey: h * 0.47, er: er };
   }
 
   /* ---------- reacting to snapshots + engine events ---------- */
@@ -482,6 +482,7 @@
     var d = doc.createElement("div"); d.className = "ink-cine ink-cine-" + kind; d.setAttribute("aria-hidden", "true");
     d.innerHTML = "<div class='ic-wash'></div><div class='ic-wave'></div><div class='ic-wave ic-wave2'></div><div class='ic-seal'><span>" + esc(glyph) + "</span></div><div class='ic-title'>" + esc(title) + "</div>" + (sub ? "<div class='ic-sub'>" + esc(sub) + "</div>" : "") + "<div class='ic-skip'>click or Esc to skip</div>";
     doc.body.appendChild(d); cineEl = d; API.cines++;
+    if (kind === "win" && root.InkAudio && root.InkAudio.play) root.InkAudio.play("win"); // the seal lands with its chime (gated: never doubles)
     cineTimer = setTimeout(endCine, kind === "break" ? 2400 : 1900);
     return true;
   }

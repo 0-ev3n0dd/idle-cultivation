@@ -646,6 +646,7 @@
     t.innerHTML = "<span class='toast-seal' aria-hidden='true'></span><span class='toast-text'><span class='toast-kicker'></span><span class='toast-name'></span><span class='toast-reward'></span></span>";
     t.querySelector(".toast-seal").textContent = glyph;
     t.querySelector(".toast-kicker").textContent = kicker;
+    if (window.InkAudio) window.InkAudio.toast(kicker);
     t.querySelector(".toast-name").textContent = name;
     t.querySelector(".toast-reward").textContent = reward;
     t.title = tab === "tribulation" ? "Open the Heavenly Tribulation" : tab === "alchemy" ? "Open the Alchemy furnace" : tab === "sr" ? "Open the Secret Realms" : tab === "jianghu" ? "Open the Jianghu" : "Open Achievements";
@@ -3484,6 +3485,7 @@
       : (V.auto ? "Scroll casting" : "Manual — click or keys 1–8 / U") + " · build " + cbUpliftText(V.F)) : "Loadout for the next fight";
   }
   var cbViews = {};
+  var AUDIO = window.InkAudio || null; // AAA Phase 4: the Wuxia soundscape (render-only)
   var fxMainMv = null, STAGE = window.InkStage || null; // AAA Phase 2: the animated ink stage (render-only)
   function fxR(a, b) { a = Number(a); b = Number(b); return isFinite(a) && isFinite(b) && b > 0 ? Math.max(0, Math.min(1, a / b)) : 1; }
   function fxParty(V) { var J = V && V.jhs; return J ? [{ n: J.n, g: J.g, role: J.r, el: "cycle" }] : []; }
@@ -3519,6 +3521,7 @@
       teleKind: rf.cast ? rf.cast.c : "", teleSide: rf.cast && rf.cast.c === "cleave" ? rf.cast.side : "", side: rf.side,
       foeR: fxR(rf.eHp, rf.eMax), meR: fxR(rf.pHp, rf.pMax), boss: true, major: true, winTitle: "Court Raid Cleared", winKey: "raid:" + (rf.raidId || rf.id || "") + ":" + (rf.lv || 0), tier: 0, realmF: rlmF,
       party: (rf.allies || []).map(function (a) { return { n: a.n, g: a.g, role: a.role, el: a.el, down: !!a.down }; }) });
+    if (AUDIO) AUDIO.global({ realm: state.realm, who: state, log: state.log && state.log[0] });
     if (STAGE) STAGE.global({ realm: state.realm, name: G.REALMS[state.realm] ? G.REALMS[state.realm].name : "", who: state });
     FX.frame(S, G);
   }
@@ -3534,6 +3537,23 @@
     var stSel = $("stage-mode");
     if (STAGE && stSel) { stSel.value = STAGE.mode(); stSel.addEventListener("change", function () { STAGE.setMode(stSel.value); }); } else if (stSel) stSel.disabled = true;
     window.__idleStage = STAGE; // test hook
+    wireAudio();
+  }
+  function wireAudio() { // AAA Phase 4: footer sound controls (per-browser settings, never the save)
+    var A = window.InkAudio, box = $("audio-settings"); if (!box) return;
+    if (!A) { box.classList.add("hidden"); return; }
+    var st = A.settings(), mute = $("au-mute");
+    function paint() { var s = A.settings(); mute.classList.toggle("on", !s.muted); mute.setAttribute("aria-pressed", s.muted ? "true" : "false"); mute.textContent = s.muted ? "Sound off" : "Sound on"; mute.title = s.muted ? "Unmute all sound" : "Mute all sound";
+      $("au-sfx-vol").disabled = !s.sfx; $("au-music-vol").disabled = !s.music; ["au-master", "au-sfx-vol", "au-music-vol"].forEach(function (id) { var e = $(id); e.style.setProperty("--v", e.value + "%"); }); }
+    $("au-master").value = Math.round(st.master * 100); $("au-sfx-vol").value = Math.round(st.sfxVol * 100); $("au-music-vol").value = Math.round(st.musicVol * 100);
+    $("au-sfx").checked = st.sfx; $("au-music").checked = st.music;
+    mute.addEventListener("click", function () { A.unlock(); A.toggleMute(); paint(); });
+    [["au-master", "master"], ["au-sfx-vol", "sfxVol"], ["au-music-vol", "musicVol"]].forEach(function (p) { $(p[0]).addEventListener("input", function (e) { A.set(p[1], e.target.value / 100); paint(); }); });
+    $("au-sfx-vol").addEventListener("change", function () { A.play("metal"); });
+    $("au-sfx").addEventListener("change", function (e) { A.unlock(); A.set("sfx", e.target.checked); paint(); });
+    $("au-music").addEventListener("change", function (e) { A.unlock(); A.set("music", e.target.checked); paint(); });
+    paint();
+    window.__idleAudio = A; // test hook
   }
   function cbRenderBars() { Object.keys(CB_HOSTS).forEach(cbRenderBar); if (cbBookOpen) cbRenderBook(); }
   // ---- the Combat Book modal (per-mode tabs)

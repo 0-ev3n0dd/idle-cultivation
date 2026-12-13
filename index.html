@@ -679,6 +679,15 @@
         <option value="animated">Animated</option><option value="classic">Classic</option>
       </select>
     </div>
+    <div class="footer-btns audio-settings" id="audio-settings" aria-label="Sound settings">
+      <button id="au-mute" class="btn btn-ghost btn-sm au-mute" type="button" aria-pressed="false" title="Mute all sound">Sound on</button>
+      <label class="small au-lbl" for="au-master" title="Master volume">Master</label>
+      <input type="range" id="au-master" class="au-range" min="0" max="100" step="1" value="80" aria-label="Master volume" />
+      <label class="toggle small" title="Sword swishes, elemental casts, crits, guards, telegraph drums, loot and breakthrough gongs (synthesised in the browser)"><input type="checkbox" id="au-sfx" /> SFX</label>
+      <input type="range" id="au-sfx-vol" class="au-range" min="0" max="100" step="1" value="55" aria-label="Sound effects volume" />
+      <label class="toggle small" title="Gentle generative pentatonic guzheng and bamboo-flute ambience (off by default)"><input type="checkbox" id="au-music" /> Music</label>
+      <input type="range" id="au-music-vol" class="au-range" min="0" max="100" step="1" value="35" aria-label="Music volume" />
+    </div>
     <div class="footer-btns dev-tools hidden" id="dev-tools" aria-label="Developer tools">
       <span class="muted small">dev:</span>
       <button id="dev-stage" class="btn btn-ghost btn-sm" type="button">Best stage 1000</button>
@@ -717,6 +726,7 @@
   <script src="game.js"></script>
   <script src="fx.js"></script>
   <script src="stage.js"></script>
+  <script src="audio.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>
