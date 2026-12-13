@@ -2783,6 +2783,27 @@ console.log("\nCourt Raids v2 (v9.4) + ally cultivation realms");
     check("procedural icons: an SVG for every raid/Book skill, Jianghu ally and status (" + G.RAID_SKILLS.length + " + " + (G.JH_ALLIES || []).length + " + " + Object.keys(FX.STATUS).length + ")", badI.length === 0, badI.join());
     check("icons are cached (same markup on repeat)", FX.icon({ id: "slash", g: "斬", el: "metal", role: "burst" }) === FX.icon({ id: "slash", g: "斬", el: "metal", role: "burst" }));
   }
+  // AAA Phase 2: stage.js (the animated ink canvas stage) is render-only
+  console.log("\n# AAA Phase 2: animated ink stage (stage.js) is render-only");
+  var sw = { matchMedia: function () { return { matches: false }; }, localStorage: null, document: null, InkFX: FX };
+  new Function("window", "document", "localStorage", fs.readFileSync(path.join(__dirname, "stage.js"), "utf8"))(sw, undefined, undefined);
+  var STG = sw.InkStage;
+  check("stage.js loads without a DOM and exports its API", !!(STG && typeof STG.tap === "function" && typeof STG.global === "function" && typeof STG.setMode === "function"));
+  check("stage.js hooks InkFX.tap (read-only event feed)", !!(STG && FX && FX.tap === STG.tap));
+  var stThrew = false;
+  try { STG.tap([{ type: "cast", m: "main", el: "fire", role: "burst", crit: true }], [{ key: "main", mode: "main", shown: true, foeR: 0.5, meR: 1 }]); STG.global({ realm: 3, who: {} }); STG.global({ realm: 4, who: {} }); STG.setMode("classic"); STG.setMode("animated"); }
+  catch (e) { stThrew = e; }
+  check("stage tap/global/setMode are safe no-ops without a DOM", !stThrew, String(stThrew));
+  check("stage is inactive without a DOM (no canvas, no rAF)", STG.active() === false && STG.running() === false && STG.counts().stages === 0);
+  var NS = require("./stage.js");
+  check("stage.js requires cleanly in Node (module.exports)", !!(NS && typeof NS.tap === "function"));
+  var on2 = live(true);
+  ["stage", "trib", "nh", "raid", "simT", "simA"].forEach(function (k) { check("stage.js loaded: identical " + k + " result", off[k] === on2[k], off[k] + " vs " + on2[k]); });
+  G.vfxOn(true, function () { return true; });
+  var snap2 = require("./tools/raid-snapshot.js").run();
+  var diff2 = Object.keys(ref).filter(function (k) { return JSON.stringify(ref[k]) !== JSON.stringify(snap2[k]); });
+  check("raid snapshot with stage.js loaded: identical (" + Object.keys(ref).length + " fights)", Object.keys(ref).length === 108 && diff2.length === 0, diff2.slice(0, 3).join());
+  G.vfxOn(false); G.vfxDrain();
   // performance: FX-off stage step cost unchanged (events are behind a null check)
   var pa = clone(base); pa.combat.autoPush = false; G.vfxOn(false);
   var t0 = process.hrtime.bigint(); for (i = 0; i < 4000; i++) G.tick(pa, 0.1); var perStep = Number(process.hrtime.bigint() - t0) / 4000 / 1000;

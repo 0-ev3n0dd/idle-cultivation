@@ -357,6 +357,7 @@
     $("enemy-card").classList.toggle("boss", e.boss);
     renderPortrait(e, c.stage + 1);
     $("enemy-bar").style.width = (mv.eRatio * 100) + "%";
+    fxMainMv = { e: mv.eRatio, p: mv.pRatio, boss: !!e.boss };
     $("enemy-stats").textContent = "HP " + FL(mv.eHpLog) + "/" + FL(mv.eMaxLog) + " · ATK " + FL(mv.eAtkLog) + " · DEF " + FL(mv.eDefLog) + " · " + fmt(e.stones * G.getStoneMultiplier(state)) + " stones" + (mv.depth > 0 ? " · Heavenly Depth ×10^" + mv.depth.toFixed(1) : "");
     $("player-bar").style.width = (mv.pRatio * 100) + "%";
     $("player-stats").textContent = "HP " + FL(mv.pHpLog) + "/" + FL(mv.pMaxLog) + " · ATK " + FL(mv.pAtkLog) + " · DEF " + FL(mv.pDefLog);
@@ -3483,6 +3484,9 @@
       : (V.auto ? "Scroll casting" : "Manual — click or keys 1–8 / U") + " · build " + cbUpliftText(V.F)) : "Loadout for the next fight";
   }
   var cbViews = {};
+  var fxMainMv = null, STAGE = window.InkStage || null; // AAA Phase 2: the animated ink stage (render-only)
+  function fxR(a, b) { a = Number(a); b = Number(b); return isFinite(a) && isFinite(b) && b > 0 ? Math.max(0, Math.min(1, a / b)) : 1; }
+  function fxParty(V) { var J = V && V.jhs; return J ? [{ n: J.n, g: J.g, role: J.r, el: "cycle" }] : []; }
   /* v9.5 polish: the FX surfaces (one per combat mode) diffed by InkFX each frame; only the one on screen draws */
   var fxEls = {};
   function fxEl(k, sel) { var e = fxEls[k]; if (e && e.isConnected) return e; e = document.querySelector(sel); fxEls[k] = e; return e; }
@@ -3490,24 +3494,32 @@
   function fxTele(V) { return V && V.tele ? { left: V.tele.left, dur: V.tele.dur, unstop: V.tele.unstop } : null; }
   function fxFrame() {
     if (!FX) return;
-    var S = [], c = state.combat, K = c.cbk;
+    var S = [], c = state.combat, K = c.cbk, rlmF = state.realm / Math.max(1, G.REALMS.length - 1);
     var mf = fxEl("mainFoe", "#enemy-portrait"), mm = fxEl("mainMe", "#view-cultivate .fighter.player");
     var mfast = !G.getEnemy(c.stage).boss && c.kills > 0;
     S.push({ key: "main", mode: "main", f: c, shown: currentTab === "cultivate" && cultSub === "cult" && fxShown(mf), foe: mf, me: mm, bar: $("cb-bar-main"),
-      foeHp: c.respawn > 0 ? 0 : c.enemyHp, meHp: c.playerHp, meMax: c.cbx ? c.cbx.pHp : 0, kills: c.kills, evade: K ? K.evade : undefined, tele: fxTele(cbViews.main), fast: mfast });
+      foeHp: c.respawn > 0 ? 0 : c.enemyHp, meHp: c.playerHp, meMax: c.cbx ? c.cbx.pHp : 0, kills: c.kills, evade: K ? K.evade : undefined, tele: fxTele(cbViews.main), fast: mfast,
+      foeR: fxMainMv ? fxMainMv.e : 1, meR: fxMainMv ? fxMainMv.p : 1, boss: !!(fxMainMv && fxMainMv.boss), tier: c.stage, realmF: rlmF });
     var tf = state.trib.fight;
     if (tf) S.push({ key: "trib", mode: "trib", f: tf, shown: currentTab === "tribulation" && fxShown(fxEl("tribFoe", "#trib-portrait")), foe: fxEl("tribFoe", "#trib-portrait"), me: fxEl("tribMe", ".trib-player"), bar: $("cb-bar-trib"),
-      foeHp: tf.bossHp, shield: tf.shield, meHp: tf.playerHp, meMax: tf.playerMax, evade: tf.cbk ? tf.cbk.evade : undefined, dead: tf.done && tf.won, tele: fxTele(cbViews.trib) });
+      foeHp: tf.bossHp, shield: tf.shield, meHp: tf.playerHp, meMax: tf.playerMax, evade: tf.cbk ? tf.cbk.evade : undefined, dead: tf.done && tf.won, tele: fxTele(cbViews.trib),
+      foeR: fxR(tf.bossHp, tf.bossMax), meR: fxR(tf.playerHp, tf.playerMax), boss: true, major: true, winTitle: "Tribulation Overcome", winSub: tf.n || "", winKey: "trib:" + (tf.n || "") + ":" + (state.trib.ladder || 0), tier: state.trib.ladder || 0, realmF: rlmF, party: fxParty(cbViews.trib) });
     var nf = state.nh.fight;
     if (nf) S.push({ key: "nh", mode: "nh", f: nf, shown: currentTab === "tribulation" && fxShown(fxEl("nhFoe", "#nh-portrait")), foe: fxEl("nhFoe", "#nh-portrait"), me: fxEl("nhMe", "#nh-view .fighter.player") || ($("nh-player-bar") && $("nh-player-bar").closest(".fighter")), bar: $("cb-bar-nh"),
-      foeHp: nf.eHp, shield: nf.shield, meHp: nf.pHp, meMax: nf.pMax, phase: nf.phase, dead: nf.done && nf.won, evade: nf.cbk ? nf.cbk.evade : undefined, tele: fxTele(cbViews.nh) });
+      foeHp: nf.eHp, shield: nf.shield, meHp: nf.pHp, meMax: nf.pMax, phase: nf.phase, dead: nf.done && nf.won, evade: nf.cbk ? nf.cbk.evade : undefined, tele: fxTele(cbViews.nh),
+      foeR: fxR(nf.eHp, nf.eMax), meR: fxR(nf.pHp, nf.pMax), boss: nf.enrageAt < nf.limit, major: nf.enrageAt < nf.limit, winTitle: "Heavenly Lord Defeated", winKey: "nh:" + (nf.F || 0), tier: Math.floor((nf.F || 0) / 10), realmF: rlmF, party: fxParty(cbViews.nh) });
     var run = state.sr && state.sr.run, sf = run && run.fight;
     if (sf) S.push({ key: "sr", mode: "sr", f: sf, shown: currentTab === "cultivate" && cultSub === "sr" && fxShown(fxEl("srFoe", "#sr-portrait")), foe: fxEl("srFoe", "#sr-portrait"), me: fxEl("srMe", ".sr-vitals"), bar: $("cb-bar-sr"),
-      foeHp: sf.hp, meHp: run.hp, meMax: G.srMaxHp(run), phase: sf.phase, phase0: 1, dead: sf.done && sf.hp <= 0, evade: sf.cbk ? sf.cbk.evade : undefined, tele: fxTele(cbViews.sr) });
+      foeHp: sf.hp, meHp: run.hp, meMax: G.srMaxHp(run), phase: sf.phase, phase0: 1, dead: sf.done && sf.hp <= 0, evade: sf.cbk ? sf.cbk.evade : undefined, tele: fxTele(cbViews.sr),
+      foeR: fxR(sf.hp, sf.max), meR: fxR(run.hp, G.srMaxHp(run)), boss: sf.kind === "boss" || sf.kind === "elite", major: sf.kind === "boss", winTitle: "Realm Lord Slain", winSub: sf.name || "", winKey: "sr:" + (run.realm || "") + ":" + (sf.name || ""), tier: 0, realmF: rlmF, party: fxParty(cbViews.sr) });
     var rf = state.nh.raid;
     if (rf) S.push({ key: "raid", mode: "raid", f: rf, shown: currentTab === "tribulation" && fxShown(fxEl("raidFoe", "#raid-portrait")), foe: fxEl("raidFoe", "#raid-portrait"), me: fxEl("raidMe", "#r2-party-wrap"), bar: $("raid-skills"),
       foeHp: rf.eHp, shield: rf.shield, meHp: rf.pHp, meMax: rf.pMax, phase: rf.phase, dead: rf.done && rf.won, evade: rf.evade,
-      tele: rf.cast && !rf.done && /nuke|cleave/.test(rf.cast.c) ? { left: Math.max(0, rf.cast.dur - rf.cast.t), dur: rf.cast.dur, unstop: !!rf.cast.unstop } : null });
+      tele: rf.cast && !rf.done && /nuke|cleave/.test(rf.cast.c) ? { left: Math.max(0, rf.cast.dur - rf.cast.t), dur: rf.cast.dur, unstop: !!rf.cast.unstop } : null,
+      teleKind: rf.cast ? rf.cast.c : "", teleSide: rf.cast && rf.cast.c === "cleave" ? rf.cast.side : "", side: rf.side,
+      foeR: fxR(rf.eHp, rf.eMax), meR: fxR(rf.pHp, rf.pMax), boss: true, major: true, winTitle: "Court Raid Cleared", winKey: "raid:" + (rf.raidId || rf.id || "") + ":" + (rf.lv || 0), tier: 0, realmF: rlmF,
+      party: (rf.allies || []).map(function (a) { return { n: a.n, g: a.g, role: a.role, el: a.el, down: !!a.down }; }) });
+    if (STAGE) STAGE.global({ realm: state.realm, name: G.REALMS[state.realm] ? G.REALMS[state.realm].name : "", who: state });
     FX.frame(S, G);
   }
   function wireFx() {
@@ -3516,9 +3528,12 @@
     // engine FX events only from the fights on screen (sims and estimators never draw)
     G.vfxOn(true, function (f) { return !!f && (f === state.combat || f === state.trib.fight || f === state.nh.fight || f === state.nh.raid || !!(state.sr && state.sr.run && f === state.sr.run.fight)); });
     var sel = $("fx-level"), sh = $("fx-shake");
-    if (sel) { sel.value = FX.level(); sel.addEventListener("change", function () { FX.setLevel(sel.value); if (sh) sh.disabled = sel.value !== "full"; }); }
+    if (sel) { sel.value = FX.level(); sel.addEventListener("change", function () { FX.setLevel(sel.value); if (sh) sh.disabled = sel.value !== "full"; if (STAGE) STAGE.refresh(); }); }
     if (sh) { sh.checked = FX.shakeOn(); sh.disabled = FX.level() !== "full"; sh.addEventListener("change", function () { FX.setShake(sh.checked); }); }
     window.__idleFx = FX; // test hook
+    var stSel = $("stage-mode");
+    if (STAGE && stSel) { stSel.value = STAGE.mode(); stSel.addEventListener("change", function () { STAGE.setMode(stSel.value); }); } else if (stSel) stSel.disabled = true;
+    window.__idleStage = STAGE; // test hook
   }
   function cbRenderBars() { Object.keys(CB_HOSTS).forEach(cbRenderBar); if (cbBookOpen) cbRenderBook(); }
   // ---- the Combat Book modal (per-mode tabs)

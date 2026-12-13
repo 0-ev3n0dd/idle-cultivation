@@ -215,6 +215,7 @@
     var t = now(), dt = t - lastT; lastT = t;
     var hidden = doc.hidden;
     var ev = G && G.vfxDrain ? G.vfxDrain() : [];
+    if (API.tap) { try { API.tap(ev, surfaces, G); } catch (e) {} } // AAA Phase 2: the canvas stage reads the same events (render-only)
     if (hidden || S.level === "off") { if (live.length || Object.keys(TRACK).length) clearAll(); return; }
     sweep();
     var gap = dt > 1500; // after a stall (background catch-up) only re-baseline

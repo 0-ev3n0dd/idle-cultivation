@@ -2327,7 +2327,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--vermilion); }
 .nh-side .rules-drawer > .hint + .hint, .rules-drawer > .hint + .hint { padding-top: 0; }
 
 /* ---------------------------------------------------------------- Path of Cultivation → Goal Strip */
-.path-panel { padding: 12px 22px 12px; }
+.path-panel { padding: 18px 22px 17px; }
 .path-panel .path-head { gap: 10px 16px; flex-wrap: wrap; }
 .path-panel .path-head h2 { font-size: 1.4rem; flex: 0 0 auto; }
 .path-mini { display: none; }
@@ -2382,3 +2382,37 @@ html.fx-reduced main.view, html.fx-off main.view, html.fx-reduced .modal, html.f
 .path-strip .btn, .arsenal-book .btn { white-space: nowrap; flex: 0 0 auto; }
 .res { padding-top: 12px; }
 @media (max-width: 1500px) { .res { padding-top: 11px; } }
+
+/* ===================== AAA Phase 2 — animated ink combat stage (render-only) ===================== */
+.ink-stage { display: none; position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); z-index: 3; pointer-events: none; }
+html.stage-on .portrait.has-stage .ink-stage { display: block; }
+html.stage-on .portrait.has-stage > img { visibility: hidden; }
+html.stage-on .portrait.has-stage.no-art .portrait-fallback { display: none; }
+html.stage-on .portrait.has-stage::before { display: none; } /* the boss seal moves onto the canvas (boss aura) */
+html.stage-on .portrait.has-stage { background: linear-gradient(145deg, #2a2016, #c8a253 50%, #2a2016); }
+html.stage-on .portrait.has-stage.boss { background: linear-gradient(145deg, #2a0c08, #b3261e 35%, #c8a253 50%, #b3261e 65%, #2a0c08); }
+html.stage-on .portrait.has-stage::after { z-index: 4; box-shadow: inset 0 0 0 1px rgba(226, 194, 117, 0.55), inset 0 0 18px rgba(20, 12, 6, 0.5); }
+html.stage-on .portrait.has-stage > .nh-seal-stamp, html.stage-on .portrait.has-stage > .sr-flag, html.stage-on .portrait.has-stage > .r2-warn { z-index: 5; }
+html.stage-on .portrait.has-stage .fx-vfx { display: none; } /* the canvas draws slashes, bursts, domes and lotus rings */
+html.stage-on .portrait.has-stage .fx-num { margin-left: 21%; } /* numbers land on the enemy medallion */
+
+/* cinematics: Realm Breakthrough seal + Victory seal (Full effects only; click / Esc skips; never blocks input) */
+.ink-cine { position: fixed; inset: 0; z-index: 9000; pointer-events: none; display: grid; place-items: center; overflow: hidden; animation: icFade 2.4s ease-in-out forwards; }
+.ink-cine-win { animation-duration: 1.9s; }
+.ink-cine .ic-wash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgba(21, 17, 14, 0.82) 0%, rgba(21, 17, 14, 0.55) 40%, rgba(21, 17, 14, 0) 75%); }
+.ink-cine .ic-wave { position: absolute; left: 50%; top: 48%; width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin; border-radius: 50%;
+  border: 6px solid rgba(28, 20, 14, 0.9); box-shadow: 0 0 0 2px rgba(200, 162, 83, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.5); animation: icWave 1.1s cubic-bezier(.2, .7, .3, 1) both; }
+.ink-cine .ic-wave2 { animation-delay: 0.18s; border-color: rgba(200, 162, 83, 0.7); border-width: 2px; }
+.ink-cine .ic-seal { position: relative; width: 22vmin; height: 22vmin; display: grid; place-items: center; background: #b3261e; color: #fdf1e0;
+  box-shadow: inset 0 0 0 5px rgba(253, 241, 224, 0.75), inset 0 0 0 9px #b3261e, inset 0 0 0 11px rgba(253, 241, 224, 0.5), 0 10px 40px rgba(0, 0, 0, 0.5);
+  font-family: "Idle CJK", "Noto Serif CJK SC", "SimSun", serif; font-weight: 700; font-size: 9vmin; line-height: 1; animation: icStamp 0.5s cubic-bezier(.3, 1.6, .5, 1) both; transform: rotate(-6deg); }
+.ink-cine-break .ic-seal { background: #1c140e; color: #e2c275; box-shadow: inset 0 0 0 5px rgba(226, 194, 117, 0.8), inset 0 0 0 9px #1c140e, inset 0 0 0 11px rgba(226, 194, 117, 0.45), 0 0 60px rgba(226, 194, 117, 0.45); font-size: 7vmin; }
+.ink-cine-win .ic-seal { background: linear-gradient(145deg, #8e1b14, #b3261e 45%, #c8a253); }
+.ink-cine .ic-title { position: absolute; top: calc(48% + 15vmin); font-family: "Idle CJK", "Noto Serif CJK SC", serif; font-size: clamp(22px, 3.2vmin, 40px); letter-spacing: 0.12em; color: #f3e6c4; text-shadow: 0 2px 10px #000; animation: icRise 0.6s 0.25s ease-out both; }
+.ink-cine .ic-sub { position: absolute; top: calc(48% + 15vmin + 48px); font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase; color: #c8a253; animation: icRise 0.6s 0.4s ease-out both; }
+.ink-cine .ic-skip { position: absolute; bottom: 24px; right: 28px; font-size: 0.75rem; color: rgba(243, 230, 196, 0.6); letter-spacing: 0.08em; }
+@keyframes icFade { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes icWave { from { transform: scale(0.2); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
+@keyframes icStamp { from { transform: scale(2.6) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1) rotate(-6deg); opacity: 1; } }
+@keyframes icRise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+html.fx-reduced .ink-cine, html.fx-off .ink-cine { display: none; }

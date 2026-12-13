@@ -674,6 +674,10 @@
         <option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option>
       </select>
       <label class="toggle small" title="Light shake and a short hit-stop on crits and heavy blows (Full effects only)"><input type="checkbox" id="fx-shake" /> Screen shake</label>
+      <label class="small" for="stage-mode" title="Animated ink combat stage (Full effects only) or the classic portrait cards (render-only; never changes a fight)">Stage</label>
+      <select id="stage-mode" class="fx-select">
+        <option value="animated">Animated</option><option value="classic">Classic</option>
+      </select>
     </div>
     <div class="footer-btns dev-tools hidden" id="dev-tools" aria-label="Developer tools">
       <span class="muted small">dev:</span>
@@ -712,6 +716,7 @@
 
   <script src="game.js"></script>
   <script src="fx.js"></script>
+  <script src="stage.js"></script>
   <script src="ui.js"></script>
 </body>
 </html>
