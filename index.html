@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Idle Cultivation — Path of the Jade Immortal</title>
+  <meta name="theme-color" content="#15110e" />
+  <link rel="icon" type="image/svg+xml" href="assets/ui/favicon.svg" />
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -45,8 +48,9 @@
     <section class="panel path-panel" id="path-panel" aria-labelledby="path-title">
       <div class="path-head">
         <h2 id="path-title"><span class="glyph">道</span> Path of Cultivation</h2>
+        <div class="path-strip" id="path-strip"></div>
         <span class="path-mini small muted" id="path-mini"></span>
-        <button type="button" class="btn btn-ghost btn-sm" id="path-toggle" aria-expanded="true" aria-controls="path-body">Collapse ▴</button>
+        <button type="button" class="btn btn-ghost btn-sm path-toggle" id="path-toggle" aria-expanded="false" aria-controls="path-body">Power Details ▾</button>
       </div>
       <div class="path-body" id="path-body">
         <div class="path-col path-goal" id="path-goal"></div>
@@ -84,7 +88,7 @@
           <div class="small muted">Leftover qi condenses by itself when you break through. Counts in every mode.</div>
           <div class="perk-inline sink-auto"><label class="switch hidden trib-auto-sw" data-perk="autoQiCond"><input type="checkbox" role="switch" /><span class="sw-track" aria-hidden="true"></span><span class="sw-label">Auto-condense surplus</span></label></div>
         </div>
-        <p class="hint">Breakthrough needs qi, the realm's pill (refined from materials in the 丹 Alchemy furnace) and, later, a best stage or tribulation trials. It resets qi &amp; qi techniques; stones, stone upgrades, gear, stages and materials are kept. Each realm: ×4 qi, ×1.6 combat stats (beyond Immortal Ascension also +10% tribulation ATK &amp; HP).</p>
+        <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>How breakthroughs work</summary><p class="hint">Breakthrough needs qi, the realm's pill (refined from materials in the 丹 Alchemy furnace) and, later, a best stage or tribulation trials. It resets qi &amp; qi techniques; stones, stone upgrades, gear, stages and materials are kept. Each realm: ×4 qi, ×1.6 combat stats (beyond Immortal Ascension also +10% tribulation ATK &amp; HP).</p></details>
       </div>
 
       <div class="sec-head">
@@ -192,7 +196,7 @@
           <aside class="sr-side">
             <div class="sr-last hidden" id="sr-last"></div>
             <div class="sec-head"><h3>Scroll Pavilion <span class="glyph">悟</span></h3><span class="muted small" id="sr-scrolls"></span></div>
-            <p class="hint">Insight Scrolls deepen what you already know: each 悟 level strengthens a technique or art (+10% of its per-level effect; Dao Heart +1%, Killing Intent +0.25% of its rate). Level L+1 costs L+1 scrolls; max 悟 X.</p>
+            <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>How Insight Scrolls work</summary><p class="hint">Insight Scrolls deepen what you already know: each 悟 level strengthens a technique or art (+10% of its per-level effect; Dao Heart +1%, Killing Intent +0.25% of its rate). Level L+1 costs L+1 scrolls; max 悟 X.</p></details>
             <div class="sr-pavilion" id="sr-pavilion"></div>
             <div class="sec-head"><h3>Realm Sets <span class="glyph">套</span></h3></div>
             <div class="sr-sets" id="sr-sets"></div>
@@ -283,7 +287,7 @@
         <h3>Secret Realm Recipes <span class="muted small">(repeatable; spoils of the Secret Realms)</span></h3>
         <div class="pill-list" id="sr-pill-list"></div>
       </div>
-      <p class="hint">Refining never fails and cancelling returns every ingredient. Breakthrough pills cost qi, auxiliary pills cost spirit stones (priced by your best stage). The furnace keeps burning while you are away.</p>
+      <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>Furnace rules</summary><p class="hint">Refining never fails and cancelling returns every ingredient. Breakthrough pills cost qi, auxiliary pills cost spirit stones (priced by your best stage). The furnace keeps burning while you are away.</p></details>
     </section>
 
     <!-- Breakthrough checklist + realm road -->
@@ -396,7 +400,7 @@
     <!-- Growth trees -->
     <section class="panel trib-growth arena-pane" id="trib-growth">
       <h2><span class="glyph">悟</span> Paths of Growth</h2>
-      <p class="hint trib-intro">Spend <strong class="vermilion">Tribulation Essence</strong> (劫) — earned from every attempt in proportion to damage dealt, far more from clears. These paths are never reset by breakthrough.</p>
+      <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>Spend Tribulation Essence 劫 — never reset</summary><p class="hint trib-intro">Spend <strong class="vermilion">Tribulation Essence</strong> (劫) — earned from every attempt in proportion to damage dealt, far more from clears. These paths are never reset by breakthrough.</p></details>
       <div class="perk-inline trib-auto-row"><label class="switch hidden trib-auto-sw" data-perk="autoTribTree"><input type="checkbox" role="switch" /><span class="sw-track" aria-hidden="true"></span><span class="sw-label">Auto-level owned nodes</span></label><span class="small muted trib-auto-count" id="trib-auto-tree-count"></span></div>
       <div id="trib-trees"></div>
     </section>
@@ -405,7 +409,7 @@
     <section class="panel trib-arsenal arena-pane" id="trib-arsenal">
       <h2><span class="glyph">器</span> Arsenal</h2>
       <div class="sec-head"><h3>Techniques <span class="glyph">卷</span></h3><span class="muted small" id="trib-slot-count2"></span><label class="switch hidden trib-auto-sw" data-perk="autoTribSkill"><input type="checkbox" role="switch" /><span class="sw-track" aria-hidden="true"></span><span class="sw-label">Auto-level (Insight)</span></label></div>
-      <p class="hint small">Tribulation techniques now live in the <b>Combat Book</b> and level with Martial Insight 悟 (Book level L = technique level 3L − 2). <button type="button" class="btn btn-ghost btn-sm" data-cbopen="trib">Open the Book · Tribulation</button></p>
+      <div class="arsenal-book small"><span class="muted" title="Tribulation techniques live in the Combat Book and level with Martial Insight 悟 (Book level L = technique level 3L − 2).">Levels with Martial Insight 悟</span><button type="button" class="btn btn-ghost btn-sm" data-cbopen="trib">Open the Book ›</button></div>
       <div class="skill-cards" id="trib-skill-cards"></div>
       <div class="sec-head"><h3>Artifacts</h3><span class="muted small" id="trib-art-count"></span></div>
       <div class="artifact-list" id="trib-artifacts"></div>
@@ -446,7 +450,7 @@
               <div class="mer-detail" id="mer-detail"></div>
               <div class="sec-head"><h3>Twelve Meridians</h3><label class="switch hidden trib-auto-sw" data-perk="autoAscNode"><input type="checkbox" role="switch" /><span class="sw-track" aria-hidden="true"></span><span class="sw-label">Auto-open</span></label><button id="mer-respec" class="btn btn-ghost btn-sm" type="button">Respec</button></div>
               <div class="mer-list" id="mer-list"></div>
-              <p class="hint">Acupoints open in order along each meridian and cost <strong>Dao Marks</strong> (道). The keystone at the end changes how you fight. Keystones joined by <span class="excl-key">⚔</span> are mutually exclusive — opening one seals the other until you respec (all Dao Marks back, minus a fee; essence is not refunded).</p>
+              <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>Meridian rules</summary><p class="hint">Acupoints open in order along each meridian and cost <strong>Dao Marks</strong> (道). The keystone at the end changes how you fight. Keystones joined by <span class="excl-key">⚔</span> are mutually exclusive — opening one seals the other until you respec (all Dao Marks back, minus a fee; essence is not refunded).</p></details>
             </div>
           </div>
         </div>
@@ -458,7 +462,7 @@
           <div class="heat-box">
             <div class="heat-head"><span class="heat-seal" id="heat-seal" aria-hidden="true">0</span><div class="heat-text"><strong>Decree heat <span id="heat-val">0</span></strong><span class="small" id="heat-mult"></span></div></div>
             <div class="bar heat-track"><div class="bar-fill heat-fill" id="heat-bar"></div></div>
-            <p class="hint">Decrees bind Tier XV+ trials only. Toggle them before a fight (not during). Heat multiplies essence and Dao Marks, and every heated clear may drop an engraving (better with more heat).</p>
+            <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>Decree rules</summary><p class="hint">Decrees bind Tier XV+ trials only. Toggle them before a fight (not during). Heat multiplies essence and Dao Marks, and every heated clear may drop an engraving (better with more heat).</p></details>
           </div>
           <div class="decree-grid" id="decree-grid"></div>
           <h3>Best heat per trial</h3>
@@ -546,8 +550,8 @@
             <div class="nh-side-col">
               <h3>Your Dao</h3>
               <dl class="nh-dl" id="nh-dao"></dl>
-              <p class="hint"><strong>Heavenly Pressure</strong> weakens you by a share that grows each Heaven. <strong>Dao Power</strong> and <strong>Comprehension</strong> resist it; the Void Domain ignores part of it. Fights are judged by <em>relative</em> power, so huge numbers never overflow.</p>
-              <p class="hint">Each Heaven: 9 floors and a <strong>Heaven Lord</strong>. First clears give Comprehension (+3 per floor, +15 per Lord) and triple Merit; Lords also drop Dao Crystals. Auto-climb steps up after a win and drops back a floor to farm after three losses.</p>
+              <details class="rules-drawer"><summary><span class="rd-i" aria-hidden="true">i</span>Heavenly Pressure &amp; climbing rules</summary><p class="hint"><strong>Heavenly Pressure</strong> weakens you by a share that grows each Heaven. <strong>Dao Power</strong> and <strong>Comprehension</strong> resist it; the Void Domain ignores part of it. Fights are judged by <em>relative</em> power, so huge numbers never overflow.</p>
+              <p class="hint">Each Heaven: 9 floors and a <strong>Heaven Lord</strong>. First clears give Comprehension (+3 per floor, +15 per Lord) and triple Merit; Lords also drop Dao Crystals. Auto-climb steps up after a win and drops back a floor to farm after three losses.</p></details>
             </div>
           </div>
         </div>

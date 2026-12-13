@@ -85,7 +85,7 @@
       if (o.ult) parts.push("<path d='" + ringPath(19, 20, 20, seed ^ 0x51f1, false) + "' fill='none' stroke='#a07a1e' stroke-width='1.2' stroke-dasharray='2.2 1.6'/>");
       if (kind === "ally") parts.push("<path d='M9 31 Q20 36 31 31' fill='none' stroke='" + c + "' stroke-width='1.4' stroke-linecap='round'/>");
     }
-    parts.push("<text x='20' y='21.5' text-anchor='middle' dominant-baseline='central' font-size='" + (g.length > 1 ? 13 : 18.5) + "' font-weight='700' fill='" + (kind === "status" ? c : "#1c140e") + "' font-family='\"Noto Serif CJK SC\",\"Noto Serif CJK\",\"Songti SC\",\"SimSun\",serif'>" + g + "</text>");
+    parts.push("<text x='20' y='21.5' text-anchor='middle' dominant-baseline='central' font-size='" + (g.length > 1 ? 13 : 18.5) + "' font-weight='700' fill='" + (kind === "status" ? c : "#1c140e") + "' font-family='\"Idle CJK\",\"Noto Serif CJK SC\",\"Noto Serif CJK\",\"Songti SC\",\"SimSun\",serif'>" + g + "</text>");
     var m = MOTIF[o.role];
     if (m && kind !== "status") parts.push("<g transform='translate(27 27)'><circle cx='5' cy='5' r='6' fill='" + c + "' stroke='#fbf5e6' stroke-width='1'/><g transform='translate(1 1) scale(0.8)'><path d='" + m + "' fill='" + (FILLED[o.role] ? "#fbf5e6" : "none") + "' stroke='#fbf5e6' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/></g></g>");
     parts.push("</svg>");

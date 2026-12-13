@@ -1303,7 +1303,7 @@
     // skills
     var slots = G.cbSlotsFor(state, "trib"), teq = G.tribEquipped(state).length;
     $("trib-slot-count").textContent = "(" + teq + "/" + slots + " slots)";
-    $("trib-slot-count2").textContent = teq + " in the Tribulation loadout · Insight 悟 " + fmt(state.cb.insight);
+    $("trib-slot-count2").textContent = teq + " equipped · 悟 " + fmt(state.cb.insight);
     renderSkillRow();
     // controls
     var sb = $("trib-start");
@@ -2184,7 +2184,7 @@
     r2Set("r2-edicts", G.RAID_EDICTS.map(function (e) {
       var on = r.edicts.indexOf(e.id) >= 0, dis = !!f || (!on && r.edicts.length >= cap);
       return "<label class='r2-ed" + (on ? " on" : "") + "' title='" + esc(e.t) + "'><input type='checkbox' data-r2edict='" + e.id + "'" + (on ? " checked" : "") + (dis ? " disabled" : "") + " /><span class='glyph'>" + e.g + "</span><span>" + esc(e.n) + "<br><span class='small muted'>" + esc(e.t) + "</span></span></label>";
-    }).join("") + "<p class='hint small'>Each edict: +25% rewards and +" + G.RAID_MANDATE.heat + " Mandate per +100% heat at your frontier. From level 100 the Court forces one more edict every 10 levels.</p>");
+    }).join("") + drawer("r2-edict-rules", "Edict rules", "<p class='hint small'>Each edict: +25% rewards and +" + G.RAID_MANDATE.heat + " Mandate per +100% heat at your frontier. From level 100 the Court forces one more edict every 10 levels.</p>"));
   }
   function renderR2Rewards(id, L, f) {
     var P = G.raidRewardPreview(state, id, L), m = G.findMat(P.mat), pr = null, key;
@@ -2261,7 +2261,7 @@
       "<div class='r2-pred " + (s.won ? "won" : "lost") + "'><b>Expected vs " + esc(G.findRaid(id).short) + " L" + L + ":</b> " + (s.won ? "victory in ~" + Math.round(s.time) + "s" : "falls at ~" + Math.round(s.progress * 100) + "%") +
       "<br><span class='r2-dt'>Downtime <b>" + Math.round(s.downtime * 100) + "%</b></span> · skills " + Math.round(s.skillShare * 100) + "% of damage · CDR ÷" + pr.B.cdr.toFixed(2) + " · HQ " + (Math.round(pr.B.hqRegen * 10) / 10) + "/s" + (s.allyShare > 0 ? " · allies " + Math.round(s.allyShare * 100) + "%" : "") + "</div>" +
       "<h3>Party <span class='small muted'>" + r.party.length + "/" + G.raidPartySlots(state) + "</span></h3><div class='r2-allies'>" + party + "</div>" +
-      "<p class='hint small'>Downtime is the share of beats spent on basic strikes. Cut it with more slots, cooldown reduction (Water resonance, relic CDR), Qi refunds (reactions, finishers, Water II interrupts), reset procs (every 5th crit, the five-phase cycle) and chain procs (perfect interrupts).</p></div></div>");
+      drawer("r2-downtime", "About downtime", "<p class='hint small'>Downtime is the share of beats spent on basic strikes. Cut it with more slots, cooldown reduction (Water resonance, relic CDR), Qi refunds (reactions, finishers, Water II interrupts), reset procs (every 5th crit, the five-phase cycle) and chain procs (perfect interrupts).</p>") + "</div></div>");
   }
   function r2Rules() { return G.raidRules(state).map(function (x) { return { s: x.s, c: (x.c || []).map(function (c) { return c.v === undefined ? { k: c.k } : { k: c.k, v: c.v }; }) }; }); }
   function r2SaveRules(rules) { var r = G.raid2(state); r.presets[r.preset].rules = G.raidCleanRules(rules, 64, G.raidCondSlots(state)); var f = r2Live(); if (f) f.rules = G.raidRules(state).slice(); r2Sig["r2-scroll"] = null; render(true); }
@@ -2343,8 +2343,10 @@
   }
 
   // ------------------------------------------------------------ v9 Path of Cultivation, power breakdown, sinks
-  var PATH_KEY = "idleCultivation.pathCollapsed";
-  var pathCollapsed = (function () { try { return localStorage.getItem(PATH_KEY) === "1"; } catch (e) { return false; } })();
+  /* AAA Phase 1: the panel is a compact Goal Strip; the full goal / best moves / power breakdown sits behind "Power Details ▾".
+     pathCollapsed = details hidden (the default). Stored per browser under a new key (the old "collapsed" key is ignored). */
+  var PATH_KEY = "idleCultivation.pathDetails";
+  var pathCollapsed = (function () { try { return localStorage.getItem(PATH_KEY) !== "1"; } catch (e) { return true; } })();
   var MODE_NAME = { main: "Martial Trials", cultivate: "Cultivation", alchemy: "Alchemy", trib: "Tribulation", asc: "Ascension", nh: "Nine Heavens", sr: "Secret Realms" };
   var NATIVE_NAME = { trib: "Tribulation", main: "Martial Trials", nh: "Nine Heavens" };
   function goMode(m) {
@@ -2355,10 +2357,17 @@
   }
   function setPathCollapsed(v) {
     pathCollapsed = !!v;
-    try { localStorage.setItem(PATH_KEY, pathCollapsed ? "1" : "0"); } catch (e) { /* private mode */ }
+    try { localStorage.setItem(PATH_KEY, pathCollapsed ? "0" : "1"); } catch (e) { /* private mode */ }
     pathSig = ""; renderPath(true);
   }
   function lg(v) { return "10^" + (Math.round(v * 10) / 10).toFixed(1); }
+  /* AAA Phase 1: collapsible "Rules ▾" drawers inside re-rendered HTML. The open state is kept per key, so a re-render
+     never snaps an open drawer shut. */
+  var drawerOpen = {};
+  function drawer(key, summary, inner, cls) {
+    return "<details class='rules-drawer" + (cls ? " " + cls : "") + "' data-dk='" + key + "'" + (drawerOpen[key] ? " open" : "") + "><summary><span class='rd-i' aria-hidden='true'>i</span>" + summary + "</summary><div class='rd-body'>" + inner + "</div></details>";
+  }
+  document.addEventListener("toggle", function (e) { var d = e.target; if (d && d.dataset && d.dataset.dk) drawerOpen[d.dataset.dk] = d.open; }, true);
   /* v9.2 "Realm gear effects" line shown in every mode's stat display: the equipped realm treasures' ATK / HP worth and
      mechanics, and how this mode applies them (so you can see they count). "" without realm treasures. */
   var FX_HOW = { main: "counted in every duel, boss, Best / Most efficient and offline", trib: "mechanics run inside each trial", nh: "mechanics run inside every floor & raid fight",
@@ -2372,6 +2381,21 @@
   }
   function setFxHost(id, html) { var el = $(id); if (!el || el._h === html) return; el._h = html; el.innerHTML = html; el.classList.toggle("hidden", !html); }
   function logPct(v) { var p = (Math.pow(10, v) - 1) * 100; return p >= 1000 ? "×" + fmt(Math.pow(10, v)) : "+" + (p >= 10 ? p.toFixed(0) : p.toFixed(1)) + "%"; }
+  var pathStripSig = "";
+  function renderPathStrip(P, g, pw) {
+    var R = G.REALMS[state.realm] || { name: "" }, b = P.blocker || (P.blockers || [])[0], adv = (P.advice || [])[0];
+    var h = "<span class='ps-now'><span class='ps-k'>Realm</span><b>" + esc(R.name) + "</b></span><span class='ps-arrow' aria-hidden='true'>→</span>" +
+      "<span class='ps-next'><span class='ps-k'>" + (g.done ? "Peak" : "Next") + "</span><b>" + esc(g.done ? "The peak of the Dao" : g.name) + "</b></span>";
+    if (!g.done) h += "<span class='ps-prog'><span class='bar'><span class='bar-fill gold-fill' style='width:" + (g.ratio * 100).toFixed(1) + "%'></span></span><span class='ps-pct'>" + Math.round(g.ratio * 100) + "% · " + g.met + "/" + g.total + "</span></span>";
+    if (g.ready) h += "<button type='button' class='btn btn-gold btn-sm path-go' data-go='cultivate'>Break through now</button>";
+    else if (b) h += "<span class='ps-need'><span class='glyph' aria-hidden='true'>" + esc(b.glyph || "·") + "</span><span><span class='ps-k'>Needs</span>" + esc(b.label) + " <span class='muted'>" + fmt(b.have) + " / " + fmt(b.need) + "</span></span>" +
+      "<button type='button' class='btn btn-ghost btn-sm path-go' data-go='" + b.mode + "'>" + esc(MODE_NAME[b.mode] || "Go") + " →</button></span>";
+    if (adv) h += "<span class='ps-adv' title='" + esc(adv.text) + "'><span class='ps-k'>Best move</span><span class='ps-adv-t'>" + esc(adv.text) + "</span>" +
+      "<button type='button' class='btn btn-ghost btn-sm path-go' data-go='" + adv.mode + "'>" + esc(MODE_NAME[adv.mode] || "Go") + " →</button></span>";
+    h += "<span class='ps-power' title='Total power (log10 of ATK·HP)'><span class='ps-k'>Power</span><b>" + lg(pw.cp) + "</b></span>";
+    if (h === pathStripSig) return;
+    pathStripSig = h; srHtml("path-strip", h);
+  }
   var pathSig = "";
   function renderPath(force) {
     var P = G.getCultivationPath(state), pw = P.power, g = P.goal;
@@ -2385,9 +2409,9 @@
     var panel = $("path-panel");
     panel.classList.toggle("collapsed", pathCollapsed);
     $("path-toggle").setAttribute("aria-expanded", pathCollapsed ? "false" : "true");
-    srText("path-toggle", pathCollapsed ? "Expand ▾" : "Collapse ▴");
+    srText("path-toggle", pathCollapsed ? "Power Details ▾" : "Hide Details ▴");
+    renderPathStrip(P, g, pw);
     srText("path-mini", (g.done ? "The peak of the Dao" : "Next: " + g.name + " (" + g.met + "/" + g.total + ")") + " · total power " + lg(pw.cp) + (gx.on ? " (realm gear ×" + fxMul(gx.atk * gx.hp) + ")" : "") + (P.advice[0] ? " · " + P.advice[0].text : ""));
-    if (pathCollapsed) return;
     var sig = JSON.stringify([g, P.blockers, P.advice, Math.round(pw.cp * 10), Math.round(pw.found * 10), cultSub]);
     if (!force && sig === pathSig) return;
     pathSig = sig;
@@ -2541,14 +2565,14 @@
       var h = "<article class='sr-card sr-c-" + R.id + (I.open ? "" : " locked") + "' data-realm='" + R.id + "'>" +
         "<div class='sr-card-art " + (R.boss.own ? "sr-own" : "sr-t-" + R.id) + "'><img src='" + R.boss.src + "' alt='' width='800' height='450' /><span class='sr-card-seal' aria-hidden='true'>" + R.glyph + "</span><span class='sr-card-name'>" + esc(R.name) + "</span></div>" +
         "<div class='sr-card-boss small'>Realm Lord: " + esc(R.boss.n) + "</div>" +
-        "<p class='sr-card-haz small'>" + esc(R.hazard) + "</p>" +
-        "<div class='sr-card-sig small'><span class='glyph'>" + R.sig.glyph + "</span><span><b>" + esc(R.sig.name) + "</b> — " + esc(R.sig.text) + "</span></div>";
+        drawer("sr-rules-" + R.id, "Realm rules · " + esc(R.sig.name), "<p class='sr-card-haz small'>" + esc(R.hazard) + "</p>" +
+        "<div class='sr-card-sig small'><span class='glyph'>" + R.sig.glyph + "</span><span><b>" + esc(R.sig.name) + "</b> — " + esc(R.sig.text) + "</span></div>", "sr-rd");
       if (!I.open) return h + "<div class='small vermilion'>封 Opens at " + esc(G.REALMS[R.realm].name) + "</div></article>";
       h += "<div class='sr-tier' role='group' aria-label='Tier'><button type='button' class='btn btn-ghost btn-sm' data-tier='-10' title='10 tiers down'>«</button><button type='button' class='btn btn-ghost btn-sm' data-tier='-1' title='1 tier down'>‹</button>" +
         "<span class='sr-tier-val'>Tier " + fmt(I.tier) + "</span><button type='button' class='btn btn-ghost btn-sm' data-tier='1' title='1 tier up'>›</button><button type='button' class='btn btn-ghost btn-sm' data-tier='10' title='10 tiers up'>»</button>" +
         "<button type='button' class='btn btn-ghost btn-sm' data-tier='max' title='Highest open tier'>⤒</button></div>" +
         "<div class='small muted'>recommended " + (I.recommended ? fmt(I.recommended) : "—") + " · best " + (I.best ? fmt(I.best) : "—") + " · open to " + fmt(I.tierMax) + "</div>" +
-        srSuppHtml(I) +
+        (I.supp ? drawer("sr-supp-" + R.id, "Ceiling " + esc(G.REALMS[I.supp.ceilRealm].name) + " · " + Math.round(I.supp.pass * 100) + "% through", srSuppHtml(I), "sr-rd") : "") +
         "<div class='sr-verdict'><span class='sr-v " + I.verdict.cls + "'>" + I.verdict.name + "</span><span class='small' title='spoils = realm × tier (×" + I.tierReward.toFixed(2) + ") × challenge (×" + I.challenge.toFixed(1) + ": ×1 when trivial, up to ×20 at your recommended tier) · pill potency ×" + I.potency.toFixed(2) + "'>spoils ×" + fmtMult(I.rewardMult) + " (challenge ×" + I.challenge.toFixed(1) + ") · potency ×" + I.potency.toFixed(2) + "</span></div>" +
         "<div class='sr-mastery small'><span>Mastery " + I.mastery + "</span><div class='bar'><div class='bar-fill sr-mas-fill' style='width:" + (nx ? Math.min(100, I.masteryXp / nx * 100) : 100).toFixed(1) + "%'></div></div><span class='muted'>" + (nx ? fmt(Math.floor(I.masteryXp)) + "/" + fmt(nx) : "max") + "</span></div>" +
         "<button type='button' class='btn btn-gold sr-enter' data-enter='" + R.id + "'" + (blk ? " disabled title='" + esc(blk) + "'" : "") + ">" + (blk && blk !== "No realm keys" ? esc(blk) : "Enter · 1 key 鑰") + "</button></article>";
