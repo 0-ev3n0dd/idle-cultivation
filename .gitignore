@@ -1,0 +1,9 @@
+# Dev screenshots
+screenshot*.png
+
+# Temp / tooling
+*.tmp
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

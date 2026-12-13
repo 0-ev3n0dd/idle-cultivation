@@ -1,0 +1,480 @@
+[
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 10250",
+  "est": 1.4,
+  "estKill": 0.8,
+  "fight": 0.9000000000000025,
+  "live": 1.6006666666666023,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 11199",
+  "est": 3.0000000000000004,
+  "estKill": 2.4000000000000004,
+  "fight": 2.5000000000000004,
+  "live": 3.2013333333332046,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 11261",
+  "est": 5.4,
+  "estKill": 4.800000000000001,
+  "fight": 4.900000000000003,
+  "live": 5.716666666666437,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 11306",
+  "est": 9.4,
+  "estKill": 8.8,
+  "fight": 8.899999999999979,
+  "live": 9.603999999999614,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 11348",
+  "est": 16.6,
+  "estKill": 16,
+  "fight": 16.099999999999962,
+  "live": 17.149999999999313,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "main",
+  "key": "stage 11389",
+  "est": 29.400000000000002,
+  "estKill": 28.8,
+  "fight": 28.900000000000144,
+  "live": 30.012499999998795,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "trib",
+  "key": "trial 286",
+  "won": true,
+  "time": 10.2,
+  "hp": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "trib",
+  "key": "trial 293",
+  "won": true,
+  "time": 10.8,
+  "hp": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "trib",
+  "key": "trial 296",
+  "won": true,
+  "time": 10.8,
+  "hp": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "trib",
+  "key": "trial 299",
+  "won": true,
+  "time": 19.1,
+  "hp": 0
+ },
+ {
+  "save": "s10258",
+  "mode": "nh",
+  "key": "floor 1",
+  "won": true,
+  "time": 2.1
+ },
+ {
+  "save": "s10258",
+  "mode": "nh",
+  "key": "floor 5",
+  "won": true,
+  "time": 3.1
+ },
+ {
+  "save": "s10258",
+  "mode": "nh",
+  "key": "floor 10",
+  "won": true,
+  "time": 18.1
+ },
+ {
+  "save": "s10258",
+  "mode": "nh",
+  "key": "floor 20",
+  "won": false,
+  "time": 12.7
+ },
+ {
+  "save": "s10258",
+  "mode": "nh",
+  "key": "floor 30",
+  "won": false,
+  "time": 7.5
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "misty t478",
+  "won": true,
+  "time": 97.5,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "misty t479",
+  "won": true,
+  "time": 97.5,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "sword t431",
+  "won": true,
+  "time": 95.9,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "sword t432",
+  "won": true,
+  "time": 95.9,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "blood t350",
+  "won": true,
+  "time": 97.2,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "blood t351",
+  "won": true,
+  "time": 97.2,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "star t259",
+  "won": true,
+  "time": 110.1,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "star t260",
+  "won": true,
+  "time": 110.1,
+  "outcome": "clear"
+ },
+ {
+  "save": "s10258",
+  "mode": "sr",
+  "key": "void t169",
+  "won": true,
+  "time": 156.9,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 4030",
+  "est": 1.4,
+  "estKill": 0.8,
+  "fight": 0.9000000000000025,
+  "live": 1.6006666666666023,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 6479",
+  "est": 3.0000000000000004,
+  "estKill": 2.4000000000000004,
+  "fight": 2.5000000000000004,
+  "live": 3.2013333333332046,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 6539",
+  "est": 5.4,
+  "estKill": 4.800000000000001,
+  "fight": 4.900000000000003,
+  "live": 5.716666666666437,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 6585",
+  "est": 9.4,
+  "estKill": 8.8,
+  "fight": 8.899999999999979,
+  "live": 9.603999999999614,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 6627",
+  "est": 16.6,
+  "estKill": 16,
+  "fight": 16.099999999999962,
+  "live": 17.149999999999313,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "main",
+  "key": "stage 6668",
+  "est": 29.400000000000002,
+  "estKill": 28.8,
+  "fight": 28.900000000000144,
+  "live": 30.012499999998795,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "trib",
+  "key": "trial 110",
+  "won": true,
+  "time": 11.3,
+  "hp": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "trib",
+  "key": "trial 113",
+  "won": true,
+  "time": 12.3,
+  "hp": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "trib",
+  "key": "trial 116",
+  "won": true,
+  "time": 18.4,
+  "hp": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "trib",
+  "key": "trial 119",
+  "won": true,
+  "time": 43.5,
+  "hp": 0
+ },
+ {
+  "save": "s4031",
+  "mode": "nh",
+  "key": "floor 1",
+  "won": true,
+  "time": 4.1
+ },
+ {
+  "save": "s4031",
+  "mode": "nh",
+  "key": "floor 5",
+  "won": true,
+  "time": 6.1
+ },
+ {
+  "save": "s4031",
+  "mode": "nh",
+  "key": "floor 10",
+  "won": false,
+  "time": 28.5
+ },
+ {
+  "save": "s4031",
+  "mode": "nh",
+  "key": "floor 20",
+  "won": false,
+  "time": 9
+ },
+ {
+  "save": "s4031",
+  "mode": "nh",
+  "key": "floor 30",
+  "won": false,
+  "time": 4.5
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "misty t431",
+  "won": true,
+  "time": 113.6,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "misty t432",
+  "won": true,
+  "time": 113.6,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "sword t385",
+  "won": true,
+  "time": 85.8,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "blood t304",
+  "won": true,
+  "time": 97,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "blood t305",
+  "won": true,
+  "time": 97,
+  "outcome": "clear"
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "star t213",
+  "won": false,
+  "time": null,
+  "outcome": null
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "star t214",
+  "won": false,
+  "time": null,
+  "outcome": null
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "void t122",
+  "won": false,
+  "time": null,
+  "outcome": null
+ },
+ {
+  "save": "s4031",
+  "mode": "sr",
+  "key": "void t123",
+  "won": false,
+  "time": null,
+  "outcome": null
+ },
+ {
+  "save": "mid",
+  "mode": "main",
+  "key": "stage 1",
+  "est": 3.0000000000000004,
+  "estKill": 2.4000000000000004,
+  "fight": 2.5000000000000004,
+  "live": 3.2013333333332046,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "mid",
+  "mode": "main",
+  "key": "stage 2",
+  "est": 3.8000000000000003,
+  "estKill": 3.2,
+  "fight": 3.3000000000000043,
+  "live": 4.001666666666506,
+  "win": true,
+  "deaths": 0
+ },
+ {
+  "save": "mid",
+  "mode": "main",
+  "key": "stage 7",
+  "est": 7.8,
+  "estKill": 7.2,
+  "fight": 7.299999999999986,
+  "live": 10.439130434782184,
+  "win": true,
+  "deaths": 5
+ },
+ {
+  "save": "mid",
+  "mode": "nh",
+  "key": "floor 1",
+  "won": true,
+  "time": 5.1
+ },
+ {
+  "save": "mid",
+  "mode": "nh",
+  "key": "floor 5",
+  "won": true,
+  "time": 8.1
+ },
+ {
+  "save": "mid",
+  "mode": "nh",
+  "key": "floor 10",
+  "won": false,
+  "time": 22.5
+ },
+ {
+  "save": "mid",
+  "mode": "nh",
+  "key": "floor 20",
+  "won": false,
+  "time": 7.5
+ },
+ {
+  "save": "mid",
+  "mode": "nh",
+  "key": "floor 30",
+  "won": false,
+  "time": 3
+ }
+]
