@@ -2640,7 +2640,7 @@
   function castTribSkill(state, id) {
     if (!canCastSkill(state, id)) return false;
     var t = state.trib, f = t.fight, B = getTribBoss(f.n), P = getTribStats(state), sp = skillSpec(id, tribEffLv(state, id)), X = f.asc;
-    f.cds[id] = sp.cd;
+    f.cds[id] = sp.cd; TEL_TS = id;
     if (X) f.cds[id] *= skillCdMult(f, P, id);
     if (id === "palm") {
       var patk = palmAtk(f, P, sp), charged = X ? X.charges : 0;
@@ -2833,6 +2833,7 @@
       total += raw;
     }
     if (burst) f.burstMark = f.t;
+    if (TELF !== null && landed > 0) TELF(f, TEL_K || (burst ? TEL_TS || "skill" : "basic"), landed, "u"); // AAA Phase 5 telemetry (legacy Tribulation strikes; render-only)
     if (landed > 0 && P.fx && P.fx.leech > 0 && !f.done) f.playerHp = fxLeech(P.fx, f, landed / Math.max(1e-300, f.bossMax), f.playerHp, f.playerMax); // Crimson lifesteal
     if (Dm && Dm.execute > 0 && !f.done && f.bossHp > 0 && f.bossHp < f.bossMax * Dm.execute) { f.bossHp = 0; fightLog(f, "Heaven-Severing Verdict — executed!", "skill"); }
     // Resolve the boss first: a killing blow wins even if its reflection would have been lethal
@@ -2934,6 +2935,7 @@
 
   /* One sub-step (<= 0.1 s) of the live tribulation fight. */
   function tribStep(state, dt) {
+    TEL_TS = null;
     var t = state.trib, f = t.fight;
     if (!f || f.done) return;
     var B = getTribBoss(f.n), b = B.def, P = getTribStats(state), X = f.asc;
@@ -4617,6 +4619,7 @@
     }
     if (toHp > 0) { var b = f.eHp; f.eHp -= toHp; landed += b - Math.max(0, f.eHp); }
     if (o.basic) f.dmgBasic += landed; else if (o.ally) f.dmgAlly += landed; else if (o.skill) f.dmgSkill += landed; else f.dmgOther += landed;
+    if (TELF !== null && !f.sim && landed > 0) TELF(f, o.basic ? "basic" : o.ally ? "ally:" + (o.who || "allies") : o.dot ? "dot" : o.id || (o.skill ? "skill" : o.add !== undefined ? "adds" : "other"), landed, "hp");
     // mirror stance: a share of YOUR damage comes back (per basic-strike equivalent: 30 HP × the mirror share)
     if (f.mirrorT > 0 && landed > 0 && !o.ally && !o.dot && !(f.voidT > 0)) {
       var back = landed / Math.max(1e-9, f.Bdmg) * 30 * f.mirrorPct * (f.guardT > 0 ? 0.2 : 1) * (f.B.V.void > 0 ? 0.5 : 1);
@@ -4663,13 +4666,13 @@
   function raidHurt(state, f, amt, kind) {
     if (f.done || !(amt > 0)) return;
     if (kind === "hit" || kind === "cleave") {
-      if (f.guards > 0) { f.guards--; raidLog(f, "A corpse guard takes the blow.", "skill"); return; }
-      if (f.evade > 0) { f.evade--; return; }
+      if (f.guards > 0) { f.guards--; raidLog(f, "A corpse guard takes the blow.", "skill"); if (TELF !== null && !f.sim) TELF(f, "block", amt, "block"); return; }
+      if (f.evade > 0) { f.evade--; if (TELF !== null && !f.sim) TELF(f, "block", amt, "block"); return; }
     }
     if (kind !== "reflect" && kind !== "self" && kind !== "dot") amt *= 1 + 0.06 * f.curses;
     if (kind !== "self" && kind !== "reflect" && f.wallT > 0) amt *= 0.6;
     if (f.B.fx.on && kind !== "reflect" && kind !== "self") { var fi = fxIn(f.B.fx, f, amt, kind === "hit" || kind === "cleave"); if (fi.evaded) return; amt = fi.d; }
-    if (f.bell > 0 && kind !== "self") { var so = Math.min(f.bell, amt); f.bell -= so; amt -= so; }
+    if (f.bell > 0 && kind !== "self") { var so = Math.min(f.bell, amt); f.bell -= so; amt -= so; if (TELF !== null && !f.sim && so > 0) TELF(f, "block", so, "block"); }
     if (!(amt > 0)) return;
     f.pHp -= amt; f.taken += amt; f.taken10.push([f.t, amt]);
     if (f.pHp <= 0) {
@@ -4757,7 +4760,7 @@
       if (id === "slash" || id === "thousand" || id === "sweep") { /* metal line */ }
       var fo = fxOut(f.B.fx, f, mult * M * extra * B), d = fo.d;
       if (fo.crit && f.B.V.star > 0) raidAddMark(f, "star", 1);
-      raidDamage(state, f, d, { skill: true, el: el, shieldX: s.shieldX, breaker: s.breaker, breakRole: s.role === "break" });
+      raidDamage(state, f, d, { skill: true, el: el, shieldX: s.shieldX, breaker: s.breaker, breakRole: s.role === "break", id: id });
       if (s.adds) f.adds.slice().forEach(function (a) { var i = f.adds.indexOf(a); if (i >= 0) raidDamage(state, f, s.adds * M * B, { add: i }); });
       else if (f.adds.length && !f.done) raidDamage(state, f, RAID.SPLASH * d, { add: 0 }); // every damaging skill splashes the nearest add
       if (f.B.phys === "blood") raidHeal(f, 0.01, false);
@@ -4973,7 +4976,7 @@
       while (a.timer >= RAID.ALLY_EVERY && !f.done) {
         a.timer -= RAID.ALLY_EVERY;
         var tgtAdd = f.adds.length && (a.role === "vanguard" || a.role === "blade") ? 0 : undefined;
-        raidDamage(state, f, RAID.ALLY_MULT * a.B, tgtAdd !== undefined ? { add: 0, ally: true } : { ally: true });
+        raidDamage(state, f, RAID.ALLY_MULT * a.B, tgtAdd !== undefined ? { add: 0, ally: true, who: a.n } : { ally: true, who: a.n });
       }
       a.sigT -= dt * (f.drumT > 0 ? 2 : 1);
       if (a.sigT > 0 || f.done) return;
@@ -4989,7 +4992,7 @@
       a.sigT = RAID.ALLY_SIG_CD; a.sigs++;
       var R = findRaid(f.raidId), d = (sp.dmg || 0) * a.B * (sp.vs === R.id ? 1.25 : 1);
       if (sp.consume) d += sp.per * a.B * raidConsume(f, sp.consume);
-      if (d > 0) raidDamage(state, f, d, { ally: true, el: a.el });
+      if (d > 0) raidDamage(state, f, d, { ally: true, el: a.el, who: a.n });
       if (sp.marks) Object.keys(sp.marks).forEach(function (k) { raidAddMark(f, k, sp.marks[k]); });
       if (sp.t === "interrupt") { if (raidInterrupt(state, f, a.sigN, false)) raidPoise(state, f, 15); }
       if (sp.hq) f.hq = Math.min(RAID.HQ_MAX, f.hq + sp.hq);
@@ -7136,6 +7139,11 @@
   function vfxOn(on, pred) { VFXQ = on ? (VFXQ || []) : null; VFXF = on && typeof pred === "function" ? pred : null; return !!VFXQ; }
   function vfxEmit(f, e) { if (VFXQ === null || VFXQ.length >= 128 || (VFXF && !VFXF(f))) return; VFXQ.push(e); }
   function vfxDrain() { var q = VFXQ; if (!q || !q.length) return []; VFXQ = []; return q; }
+  /* AAA Phase 5: per-fight combat telemetry for the Combat Breakdown (render-only; never saved). The UI installs one
+     callback fn(fightOrKernel, src, amount, unit) and filters to the live fights itself; unit is "u" (kernel strike units),
+     "hp" (raid HP landed), "frac" (share of the foe's max HP) or "block" (HP kept off you). Nothing here changes a result. */
+  var TELF = null, TEL_TS = null, TEL_K = null;
+  function telOn(fn) { TELF = typeof fn === "function" ? fn : null; return !!TELF; }
   function slInit(state, mode, f, o) {
     o = o || {};
     var B = o.build || cbBuild(state, mode), cb = cbState(state);
@@ -7176,6 +7184,11 @@
     var real = o.beat ? 1 + K.lam * (u - 1) : K.lam * u;
     if (!(real > 0)) return;
     K.dealt += real;
+    if (TELF !== null) { // AAA Phase 5 telemetry (render-only): Tribulation reports landed damage from strikeBoss
+      var tsrc = o.basic ? "basic" : o.id || "skill";
+      if (A === CB_A.trib) { TEL_K = tsrc; if (o.basic) A.basic(state, f, real); else A.hit(state, f, real, o); TEL_K = null; return; }
+      TELF(f, tsrc, real, "u");
+    }
     if (o.basic) A.basic(state, f, real); else A.hit(state, f, real, o);
   }
   function slCost(K, id) {
@@ -7390,7 +7403,8 @@
   /* Incoming damage through the kernel's defences (Heavenly Guard, Golden Bell, Cloud-Step, Frost / Steam, Undying Lotus). */
   function slIn(K, amt, kind, pmax, cur) {
     if (!K || !(amt > 0) || kind === "reflect" || kind === "self" || !K.B) return amt;
-    if (kind === "hit" && K.evade > 0) { K.evade--; return 0; }
+    var a0 = amt;
+    if (kind === "hit" && K.evade > 0) { K.evade--; if (TELF !== null && !K.dummy) TELF(K, "block", a0, "block"); return 0; }
     if (K.frostT > 0) amt *= 0.8;
     if (K.steamT > 0 && kind === "hit") amt *= 0.7;
     if (K.guardT > 0 && kind !== "dot") amt *= kind === "hit" ? 0.5 : 0.2;
@@ -7398,6 +7412,7 @@
     if (K.bell > 0 && kind !== "dot" && pmax > 0) { var so = Math.min(K.bell * pmax, amt); K.bell -= so / pmax; amt -= so; }
     if (K.refuseT > 0 && cur !== undefined && amt >= cur) { amt = Math.max(0, cur - Math.max(1e-9, pmax * 0.01)); K.refuseT = 0; }
     if (K.B.echo && pmax > 0) K.taken10.push([K.t, amt / pmax]);
+    if (TELF !== null && !K.dummy && a0 > amt) TELF(K, "block", a0 - amt, "block");
     return amt;
   }
   function slFoeStop(f) { return !!(f && f.cbk && f.cbk.stunT > 0); }
@@ -7467,7 +7482,7 @@
   function jhsRearm(state, f, A) {
     var J = f.jhs; if (!J) return;
     var did = false;
-    if (J.r === "blade" && J.open0 > 0 && A.chunk) { A.chunk(state, f, J.open0 * 0.5); did = true; }
+    if (J.r === "blade" && J.open0 > 0 && A.chunk) { A.chunk(state, f, J.open0 * 0.5); did = true; if (TELF !== null && J.n) TELF(f, "ally:" + J.n, J.open0 * 0.5, "frac"); }
     if (J.r === "healer" && J.used) { J.used = false; did = true; }
     if (J.r === "vanguard" && J.abs < J.abs0) { J.abs = J.abs0; did = true; }
     if (J.r === "sage" && J.sage > 0) { J.sageT = (f.cbk ? f.t : 0) + J.sageT0; did = true; }
@@ -8970,7 +8985,7 @@
     earnInsight: earnInsight, cbGrant: cbGrant, cbProgressSet: cbProgressSet, cbCheckSources: cbCheckSources, cbAutoLoadout: cbAutoLoadout, cbSlotsFor: cbSlotsFor, cbLoadout: cbLoadout,
     cbInherits: cbInherits, cbSetLoadout: cbSetLoadout, cbSetRules: cbSetRules, cbCleanRules: cbCleanRules, cbSuggest: cbSuggest, cbRulesFor: cbRulesFor, cbRes: cbRes, cbBuild: cbBuild,
     cbView: cbView, cbSetAuto: cbSetAuto, cbUltOk: cbUltOk, cbTable: cbTable, cbStdPhi: cbStdPhi, cbNorm: cbNorm, cbModeSummary: cbModeSummary, cbMainTable: cbMainTable, cbKillBeats: cbKillBeats, cbMigrate: cbMigrate, loadCb: loadCb,
-    cbLiveFight: cbLiveFight, vfxOn: vfxOn, vfxEmit: vfxEmit, vfxDrain: vfxDrain, cbMainK: cbMainK, slInit: slInit, slGet: slGet, slTick: slTick, slBeat: slBeat, slIn: slIn, slQueue: slQueue, slCast: slCast, CB_A: CB_A, jhsRearm: jhsRearm,
+    cbLiveFight: cbLiveFight, vfxOn: vfxOn, vfxEmit: vfxEmit, vfxDrain: vfxDrain, telOn: telOn, cbMainK: cbMainK, slInit: slInit, slGet: slGet, slTick: slTick, slBeat: slBeat, slIn: slIn, slQueue: slQueue, slCast: slCast, CB_A: CB_A, jhsRearm: jhsRearm,
     tribEffLv: tribEffLv, tribBookLv: tribBookLv, tribEquipped: tribEquipped, srMaybeAutoSig: srMaybeAutoSig,
     // constants
     REALMS: REALMS, QI_UPGRADES: QI_UPGRADES, STONE_UPGRADES: STONE_UPGRADES, SLOTS: SLOTS,

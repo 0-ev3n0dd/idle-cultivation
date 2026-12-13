@@ -1,6 +1,6 @@
 # AAA Quality Overhaul Plan — Idle Cultivation
 
-Status: **approved 2026-12-13; Phases 1, 2 and 4 shipped (see sections 5–8; Phase 3 art samples in review).** The audit below describes the build before Phase 1.
+Status: **approved 2026-12-13; Phases 1, 2, 4 and 5 shipped (see sections 5–9; Phase 3 art samples in review).** The audit below describes the build before Phase 1.
 Baseline: commit `20996d2` (published to GitHub Pages), save `v9` (`SAVE_VERSION 9`).
 Audit: headless Chromium at 1920×1080 over `file://`, using `test-fixtures/user-save-10258.txt`. For the raid and Jianghu shots, raids were unlocked (`nh.best` set to 60) and 7 allies were recruited, because the raw 10258 save hasn't unlocked raids and has no allies. Screenshots are in `/tmp/aaa-audit/` (outside the repo).
 
@@ -288,3 +288,14 @@ The user approved every recommendation ("Go for it", 2026-12-13). These are fina
 - **Music** (off by default) is generative D-E-G-A-B pentatonic: guzheng phrases on a stepwise walk with slow breathing rests, an occasional bamboo-flute line with vibrato, and a soft D/A drone that breathes through a slowly moving filter.
 - **Phase 2 caveat fixed:** on the animated stage the raid warning bar moves to the top-left of the portrait, so the 危 ground zone stays clear.
 - **Tests:** smoke 844/0, with 23 new audio checks covering loading without a DOM, defaults, mute, SFX off, master 0, clamping and persistence, settings kept out of the save, fast-farm throttling, the voice budget, and identical stage, trib, nh, raid and sim results plus the 108-fight raid snapshot. browser-check passes with 0 console errors. Chrome at 1920 and 1280 had 0 console errors, 0 failed requests and no audio warnings.
+
+## 9. Phase 5 — shipped (v9.9): endgame and UX shine
+
+Visuals and UX only. The save stays v9, nothing new is saved, and it still works over `file://`.
+
+- **Jianghu ink-wash map.** The six-button region row is now an interactive sumi-ink and antique-gold SVG map at the top of the left column, which also fills the gap beside the side panel. It has mountains, a river, the sea and isles, the capital walls and cloud borders. Each region pin is a crest seal with its faction badge, and the existing roads show as dashed ink. While you travel, a gold route animates (on Full effects only). Hovering or focusing a pin shows a tooltip with tier, name, faction and status. The pins are still `.jh-region` buttons with `data-jh="travel"`, so clicking one travels exactly as the old buttons did.
+- **Secret Realms scroll.** The map is now a parchment scroll with wooden rollers. The route you have taken is a vermilion brush stroke over gold, and the next steps are animated gold dashes. Each node type has its own ring (elite, shrine, chest, Lord), the current node glows, and a node key sits under the scroll.
+- **Combat Breakdown ▾.** A collapsible card appears under the log in Tribulation, Nine Heavens, Secret Realms and Court Raids. It is live during a fight, then keeps showing the fight that just ended. It shows damage, duration, DPS, crits, top skills by damage share and casts, companion and ally contribution, healed, blocked, taken, and element chips. The data comes from `telemetry.js` (pure functions) and a render-only `G.telOn` side channel in the engine. Telemetry lives in memory only and never enters the save. Raids are exact per source (HP landed). The other modes have an exact total from HP diffs, with skill shares split by strike weight.
+- **Achievement toasts.** Toasts are now lacquer-and-gold banners at the top right. They slide in on Full effects, fade on Reduced, and don't animate on Off. Each dismisses on click or after about 4.2 s, with a gold timer bar that pauses on hover. When more than 4 arrive at once, the extras queue instead of being dropped. Each has a red seal and a reward line.
+- **Next-goal guidance.** Empty states now give one line and a jump button: no companion (Inn or roster), empty roster (Visit the Inn), empty raid party (Loadout & build), raids locked (Nine Heavens), and an empty breakdown.
+- **Tests.** `node smoke-test.js` passes 866, fails 0. It adds telemetry and breakdown maths checks, and confirms combat results are identical with telemetry on, the 108-fight raid snapshot is identical, sims never report, and nothing enters the save. `browser-check.js` passes with 0 failures. Screenshots are in `/tmp/aaa-phase5/`.

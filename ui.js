@@ -642,7 +642,7 @@
     var box = $("toasts");
     var t = document.createElement("button");
     t.type = "button";
-    t.className = "toast" + (extraCls ? " " + extraCls : "");
+    t.className = "toast" + (extraCls ? " " + extraCls : "") + (/achievement/i.test(kicker) ? " toast-ach" : "");
     t.innerHTML = "<span class='toast-seal' aria-hidden='true'></span><span class='toast-text'><span class='toast-kicker'></span><span class='toast-name'></span><span class='toast-reward'></span></span>";
     t.querySelector(".toast-seal").textContent = glyph;
     t.querySelector(".toast-kicker").textContent = kicker;
@@ -650,11 +650,23 @@
     t.querySelector(".toast-name").textContent = name;
     t.querySelector(".toast-reward").textContent = reward;
     t.title = tab === "tribulation" ? "Open the Heavenly Tribulation" : tab === "alchemy" ? "Open the Alchemy furnace" : tab === "sr" ? "Open the Secret Realms" : tab === "jianghu" ? "Open the Jianghu" : "Open Achievements";
-    t.addEventListener("click", function () { t.remove(); if (tab === "sr") showCult("sr"); else showTab(tab || "achievements"); });
+    t.addEventListener("click", function () { toastGone(t); if (tab === "sr") showCult("sr"); else showTab(tab || "achievements"); });
     box.appendChild(t);
-    while (box.children.length > 4) box.removeChild(box.firstChild);
-    setTimeout(function () { t.classList.add("leaving"); setTimeout(function () { t.remove(); }, 450); }, 5200);
+    while (box.children.length > TOAST_MAX) { var old = box.firstChild; box.removeChild(old); clearTimeout(old._tm); old._born = Date.now(); toastQ.push(old); } // overflow waits (oldest first), never lost
+    toastArm(t);
   }
+  /* AAA Phase 5: lacquer-and-gold slide-in banners: ~4 s each (hover pauses), click dismisses, overflow queues */
+  var TOAST_MAX = 4, toastQ = [];
+  function toastArm(t) { clearTimeout(t._tm); t._tm = setTimeout(function () { if (t.matches && t.matches(":hover")) { toastArm(t); return; } toastGone(t); }, 4200); }
+  function toastGone(t) {
+    clearTimeout(t._tm); if (t._leaving) return; t._leaving = true; t.classList.add("leaving");
+    setTimeout(function () { t.remove(); toastNext(); }, document.documentElement.classList.contains("fx-full") ? 380 : 0);
+  }
+  function toastNext() {
+    var box = $("toasts");
+    while (toastQ.length && box.children.length < TOAST_MAX) { var n = toastQ.shift(); if (Date.now() - (n._born || 0) > 30000) continue; n._leaving = false; n.classList.remove("leaving"); box.appendChild(n); toastArm(n); }
+  }
+  window.__idleToast = function (g, k, n, r) { makeToast(g, k, n, r); }; // test hook
 
   // ------------------------------------------------------------------ alchemy
   var MAT_KIND = {};
@@ -2104,7 +2116,7 @@
       pf.push("<div class='r2-pf" + (a.down ? " down" : "") + "'><div class='r2-pfh'><b><span class='r2-ai'>" + allyIcon(a.g) + "</span> " + esc(a.n) + "</b><span class='small muted'>" + esc(a.realm) + "</span></div><div class='bar'><div class='bar-fill jade-fill' style='width:" + (Math.max(0, a.hp / a.max) * 100).toFixed(1) + "%'></div></div>" +
         "<div class='small r2-buffs'>" + esc(a.role) + " · " + esc(a.sigN) + (f ? (a.down ? " · down" : a.sigT > 0 ? " in " + Math.ceil(a.sigT) + "s" : " · ready") : "") + "</div></div>");
     });
-    if (!B.party.length && !f) pf.push("<div class='r2-pf r2-empty small muted'>No allies in the party — pick Jianghu allies in <b>Loadout &amp; build</b> (" + G.raidPartySlots(state) + " slots).</div>");
+    if (!B.party.length && !f) pf.push("<div class='r2-pf r2-empty small'>No allies in the party yet (" + G.raidPartySlots(state) + " slots) — they fight and cast their signatures beside you. <button type='button' class='btn btn-ghost btn-sm' data-goto='r2build'>Loadout &amp; build →</button></div>");
     r2Set("r2-party", pf.join(""));
     var hq = f ? f.hq : G.RAID.HQ_START;
     $("r2-hq-bar").style.width = (hq / G.RAID.HQ_MAX * 100).toFixed(1) + "%";
@@ -2618,13 +2630,17 @@
     var lines = "", nodes = "";
     map[0].forEach(function (n, c) {
       var cls = run.path[0] === c ? "path" : run.row === -1 && ch.indexOf(c) >= 0 ? "next" : "";
-      lines += "<line class='" + cls + "' x1='50%' y1='" + y(-1) + "' x2='" + x(n) + "%' y2='" + y(0) + "' />";
+      var l0 = "' x1='50%' y1='" + y(-1) + "' x2='" + x(n) + "%' y2='" + y(0) + "' />";
+      if (cls === "path") lines += "<line class='gold" + l0;
+      lines += "<line class='" + cls + l0;
     });
     for (var r = 0; r < rows - 1; r++) {
       map[r].forEach(function (n, c) {
         n.to.forEach(function (j) {
           var cls = run.path[r] === c && run.path[r + 1] === j ? "path" : r === run.row && c === run.col && ch.indexOf(j) >= 0 ? "next" : "";
-          lines += "<line class='" + cls + "' x1='" + x(n) + "%' y1='" + y(r) + "' x2='" + x(map[r + 1][j]) + "%' y2='" + y(r + 1) + "' />";
+          var ln = "' x1='" + x(n) + "%' y1='" + y(r) + "' x2='" + x(map[r + 1][j]) + "%' y2='" + y(r + 1) + "' />";
+          if (cls === "path") lines += "<line class='gold" + ln; // AAA Phase 5: gold brush under the vermilion route
+          lines += "<line class='" + cls + ln;
         });
       });
     }
@@ -2640,6 +2656,11 @@
     nodes += "<span class='sr-entry' style='top:" + y(-1) + "px' title='Entrance'>" + (run.row < 0 ? "▲ 入" : "入") + "</span>";
     box.style.height = H + "px";
     box.innerHTML = "<svg aria-hidden='true' focusable='false'>" + lines + "</svg>" + nodes;
+    if (!$("sr-legend") && box.parentNode) { // AAA Phase 5: a node key under the scroll
+      var lg = document.createElement("div"); lg.id = "sr-legend"; lg.className = "sr-legend small";
+      lg.innerHTML = ["combat", "elite", "shrine", "treasure", "event", "trap", "boss"].map(function (k) { var T = G.SR_NODE_TYPES[k]; return T ? "<span class='sr-lg n-" + k + "'><i>" + T.glyph + "</i>" + esc(k === "treasure" ? "Chest" : k === "boss" ? "Lord" : T.name) + "</span>" : ""; }).join("");
+      box.parentNode.insertBefore(lg, box.nextSibling);
+    }
   }
   function srOpt(attr, glyph, label, text, disabled, title) {
     return "<button type='button' class='sr-opt' " + attr + (disabled ? " disabled" : "") + (title ? " title='" + esc(title) + "'" : "") + "><span class='sr-opt-label'>" + (glyph ? "<span class='glyph'>" + glyph + "</span>" : "") + esc(label) + "</span><span class='sr-opt-text'>" + esc(text) + "</span></button>";
@@ -2967,14 +2988,48 @@
     if (j.devT > 0) h += "<div class='jh-dev'>走火入魔 Qi deviation: −25% ATK & HP everywhere · " + jhDur(j.devT) + "</div>";
     return h;
   }
+  /* AAA Phase 5: the Jianghu as an ink-wash map. The pins are the same travel buttons (data-jh='travel' data-a=i). */
+  var JH_PIN = [[9, 70], [27, 52], [43, 26], [60, 62], [78, 44], [91, 20]], JH_TIER = ["I", "II", "III", "IV", "V", "VI"];
+  var JH_ART = (function () {
+    function peak(x, y, w, h, o) { return "<path d='M" + (x - w) + "," + y + " Q" + (x - w * 0.35) + "," + (y - h * 0.55) + " " + x + "," + (y - h) + " Q" + (x + w * 0.3) + "," + (y - h * 0.5) + " " + (x + w) + "," + y + " Z' fill='url(#jhMtn)' opacity='" + o + "'/>" +
+      "<path d='M" + x + "," + (y - h) + " Q" + (x + w * 0.08) + "," + (y - h * 0.5) + " " + (x - w * 0.15) + "," + y + "' stroke='rgba(28,20,14,0.35)' stroke-width='1.2' fill='none'/>"; }
+    function cloud(x, y, s) { return "<path d='M" + (x - 3 * s) + "," + y + " a" + s + "," + s + " 0 0 1 " + 2 * s + ",-" + s * 0.6 + " a" + s * 1.2 + "," + s * 1.2 + " 0 0 1 " + 2.4 * s + ",-" + s * 0.2 + " a" + s + "," + s + " 0 0 1 " + 1.6 * s + "," + s * 0.8 + " Z' fill='rgba(251,245,230,0.85)' stroke='rgba(200,162,83,0.75)' stroke-width='1.2'/>" +
+      "<path d='M" + (x - 1.6 * s) + "," + (y - s * 0.25) + " q" + s * 0.6 + ",-" + s * 0.5 + " " + s * 1.1 + ",0' stroke='rgba(200,162,83,0.6)' fill='none' stroke-width='1'/>"; }
+    var a = "<defs><linearGradient id='jhMtn' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2a211b' stop-opacity='0.85'/><stop offset='1' stop-color='#2a211b' stop-opacity='0'/></linearGradient>" +
+      "<linearGradient id='jhSea' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#3d6b7a' stop-opacity='0'/><stop offset='1' stop-color='#3d6b7a' stop-opacity='0.35'/></linearGradient></defs>";
+    a += "<rect x='690' y='0' width='310' height='300' fill='url(#jhSea)'/>";
+    for (var i = 0; i < 9; i++) a += "<path d='M" + (730 + (i % 3) * 85) + "," + (190 + Math.floor(i / 3) * 34) + " q12,-8 24,0 q12,8 24,0' stroke='rgba(46,91,138,0.35)' stroke-width='1.4' fill='none'/>";
+    // far ridges, the sect peaks, river, isles, walls, gate
+    a += "<path d='M0,190 Q80,150 160,175 T330,160 T520,170 T700,150 L700,300 L0,300 Z' fill='rgba(70,72,70,0.12)'/>";
+    [[300, 200, 70, 70, 0.35], [380, 120, 60, 80, 0.55], [430, 110, 80, 120, 0.8], [500, 120, 55, 85, 0.6], [560, 150, 70, 60, 0.4], [180, 210, 60, 50, 0.3], [640, 250, 60, 45, 0.3], [120, 150, 70, 60, 0.25]].forEach(function (p) { a += peak(p[0], p[1], p[2], p[3], p[4]); });
+    a += "<path d='M40,300 C120,250 200,240 260,200 S380,215 470,215 S600,205 690,225 S760,240 790,236' stroke='rgba(46,91,138,0.45)' stroke-width='7' fill='none' stroke-linecap='round'/>" +
+      "<path d='M40,300 C120,250 200,240 260,200 S380,215 470,215 S600,205 690,225 S760,240 790,236' stroke='rgba(230,240,240,0.55)' stroke-width='1.5' fill='none'/>";
+    [[790, 120, 26], [830, 150, 16], [770, 160, 12]].forEach(function (p) { a += "<ellipse cx='" + p[0] + "' cy='" + p[1] + "' rx='" + p[2] + "' ry='" + p[2] * 0.35 + "' fill='rgba(42,33,27,0.55)'/>"; });
+    a += "<path d='M565,205 h70 v-14 h-8 v-8 h-12 v8 h-30 v-8 h-12 v8 h-8 Z' fill='rgba(122,24,16,0.45)'/>";
+    a += "<path d='M70,222 l12,-10 l12,10 Z M98,224 l9,-8 l9,8 Z' fill='rgba(42,33,27,0.5)'/>";
+    a += "<path d='M902,58 v-28 M938,58 v-28 M896,30 h48 M892,24 q28,-10 56,0' stroke='rgba(200,162,83,0.8)' stroke-width='3' fill='none' stroke-linecap='round'/>";
+    a += cloud(70, 40, 16) + cloud(250, 26, 12) + cloud(640, 34, 14) + cloud(880, 80, 18) + cloud(960, 40, 14) + cloud(520, 286, 14) + cloud(200, 292, 12) + cloud(980, 280, 16);
+    return a;
+  })();
   function jhRegionsHtml() {
-    var j = state.jh;
-    return G.JH_REGIONS.map(function (R, i) {
-      var open = G.jhRegionOpen(state, i), here = !j.travel && j.region === i, going = j.travel && j.travel.to === i;
+    var j = state.jh, P = JH_PIN, sx = function (i) { return P[i][0] * 10; }, sy = function (i) { return P[i][1] * 3; };
+    var roads = "", route = "";
+    for (var i = 0; i < P.length - 1; i++) {
+      var o = G.jhRegionOpen(state, i + 1);
+      roads += "<path d='M" + sx(i) + "," + sy(i) + " Q" + ((sx(i) + sx(i + 1)) / 2) + "," + (Math.max(sy(i), sy(i + 1)) + 26) + " " + sx(i + 1) + "," + sy(i + 1) + "' class='jh-road" + (o ? "" : " closed") + "'/>";
+    }
+    if (j.travel && P[j.travel.to]) { var f = j.region, t = j.travel.to; route = "<path d='M" + sx(f) + "," + sy(f) + " Q" + ((sx(f) + sx(t)) / 2) + "," + (Math.min(sy(f), sy(t)) - 30) + " " + sx(t) + "," + sy(t) + "' class='jh-route'/>"; }
+    var pins = G.JH_REGIONS.map(function (R, i) {
+      var open = G.jhRegionOpen(state, i), here = !j.travel && j.region === i, going = j.travel && j.travel.to === i, F = G.JH_FAC && G.JH_FAC[R.faction];
       var need = open ? (here ? "you are here" : going ? "travelling…" : "travel " + jhDur(G.jhTravelTime(state, i))) : "opens at " + (R.nh ? "the Nine Heavens / " : "") + G.jhRealmName(R.realm);
-      return "<button type='button' class='jh-region" + (here ? " here" : "") + (open ? "" : " locked") + (going ? " going" : "") + "' data-jh='travel' data-a='" + i + "'" + (open && !here && !j.travel ? "" : " disabled") + ">" +
-        "<span class='jh-region-glyph' aria-hidden='true'>" + R.glyph + "</span><span class='jh-region-name'>" + esc(R.name) + "</span><span class='jh-region-sub small'>" + esc(need) + "</span></button>";
+      var tip = "Tier " + JH_TIER[i] + " · " + R.name + (F ? " · " + F.name : "") + " — " + (open ? (here ? "you are here" : going ? "travelling now" : "click to travel (" + jhDur(G.jhTravelTime(state, i)) + ")") : "locked: " + need);
+      var pos = P[i] || [10 + i * 15, 50];
+      return "<button type='button' class='jh-region jh-pin" + (here ? " here" : "") + (open ? "" : " locked") + (going ? " going" : "") + (pos[0] > 75 ? " lbl-left" : "") + "' style='left:" + pos[0] + "%;top:" + pos[1] + "%' data-jh='travel' data-a='" + i + "' data-tip='" + esc(tip) + "' aria-label='" + esc(tip) + "'" + (open && !here && !j.travel ? "" : " disabled") + ">" +
+        "<span class='jh-crest' aria-hidden='true'><span class='jh-region-glyph'>" + R.glyph + "</span>" + (F ? "<i class='jh-fac' title='" + esc(F.name) + "'>" + F.glyph + "</i>" : "") + "</span>" +
+        "<span class='jh-pin-lbl'><span class='jh-region-name'>" + esc(R.name) + "</span><span class='jh-region-sub small'>" + esc(need) + "</span></span></button>";
     }).join("");
+    return "<div class='jh-map'><svg class='jh-map-art' viewBox='0 0 1000 300' preserveAspectRatio='none' aria-hidden='true' focusable='false'>" + JH_ART + roads + route + "</svg>" +
+      "<span class='jh-map-seal' aria-hidden='true'>江湖</span>" + pins + "</div>";
   }
   function jhLocsHtml() {
     var j = state.jh, R = G.JH_REGIONS[j.region];
@@ -3096,7 +3151,7 @@
     }
     var S = G.jhSupportSpec(state), cd = j.comp && G.JH_ALLY_BY_ID[j.comp];
     var comp = "<div class='jh-slot'>" + (cd ? jhFace(cd, "sm") + "<div><b>" + esc(cd.name) + "</b> <span class='small muted'>" + esc(G.jhRealmName(j.allies[j.comp].realm, j.allies[j.comp].prog)) + "</span>" + (j.allies[j.comp].task ? " <span class='jh-warn small'>(away on a bounty: no support)</span>" : "") + "<div class='small'>" + esc(G.jhSupportText(S)) + "</div><div class='small muted'>+1 bond per minute together</div></div>" + jhBtn("uncomp", "×", "", false, "", "Dismiss") :
-      "<span class='jh-face sm empty' aria-hidden='true'>伴</span><div class='muted small'>" + (S && S.demon ? esc(G.jhSupportText(S)) : "No companion — open an ally and choose “Companion”") + "</div>") + "</div>";
+      "<span class='jh-face sm empty' aria-hidden='true'>伴</span><div class='muted small'>" + (S && S.demon ? esc(G.jhSupportText(S)) : "No companion yet — it fights beside you in Tribulation, the Nine Heavens and Secret Realms.") + " <button type='button' class='btn btn-ghost btn-sm' data-goto='" + (Object.keys(state.jh.allies || {}).length ? "roster" : "inn") + "'>" + (Object.keys(state.jh.allies || {}).length ? "Pick one" : "Visit the Inn") + " →</button>" + "</div>") + "</div>";
     var jobs = j.bounties.length ? j.bounties.map(function (b) {
       return "<div class='jh-job'><b>" + esc(b.name) + "</b> <span class='muted small'>" + b.party.map(function (id) { return esc(G.JH_ALLY_BY_ID[id].name); }).join(", ") + "</span><div class='bar'><div class='bar-fill " + (b.ok ? "jade-fill" : "") + "' style='width:" + ((1 - b.left / b.dur) * 100).toFixed(1) + "%'></div></div><span class='small muted'>" + jhDur(b.left) + " · " + (b.ok ? "success" : "partial") + " ×" + b.mult.toFixed(2) + "</span></div>";
     }).join("") : "<p class='muted small'>No allies out on contracts.</p>";
@@ -3109,7 +3164,7 @@
   }
   function jhRosterHtml() {
     var j = state.jh, ids = Object.keys(j.allies);
-    if (!ids.length) return "<p class='muted'>No allies yet. Visit the inn, the streets and the bounty board — " + G.JH_ALLIES.length + " heroes wander the Jianghu.</p>";
+    if (!ids.length) return "<p class='jh-empty'><span class='glyph' aria-hidden='true'>俠</span> No allies yet — " + G.JH_ALLIES.length + " heroes wander the Jianghu; the Inn is the place to start. <button type='button' class='btn btn-gold btn-sm' data-jh='loc' data-a='inn'>Visit the Inn →</button></p>";
     ids.sort(function (x, y) { return G.jhAllyE(state, y) - G.jhAllyE(state, x); });
     var known = ids.length + " / " + G.JH_ALLIES.length + " heroes";
     return "<p class='small muted'>" + known + " · allies train on their own (faster in a residence, with bond and pills) and break through realm after realm without limit — they can surpass you.</p><div class='jh-cards'>" + ids.map(function (id) {
@@ -3521,6 +3576,7 @@
       teleKind: rf.cast ? rf.cast.c : "", teleSide: rf.cast && rf.cast.c === "cleave" ? rf.cast.side : "", side: rf.side,
       foeR: fxR(rf.eHp, rf.eMax), meR: fxR(rf.pHp, rf.pMax), boss: true, major: true, winTitle: "Court Raid Cleared", winKey: "raid:" + (rf.raidId || rf.id || "") + ":" + (rf.lv || 0), tier: 0, realmF: rlmF,
       party: (rf.allies || []).map(function (a) { return { n: a.n, g: a.g, role: a.role, el: a.el, down: !!a.down }; }) });
+    renderBreakdowns();
     if (AUDIO) AUDIO.global({ realm: state.realm, who: state, log: state.log && state.log[0] });
     if (STAGE) STAGE.global({ realm: state.realm, name: G.REALMS[state.realm] ? G.REALMS[state.realm].name : "", who: state });
     FX.frame(S, G);
@@ -3538,6 +3594,8 @@
     if (STAGE && stSel) { stSel.value = STAGE.mode(); stSel.addEventListener("change", function () { STAGE.setMode(stSel.value); }); } else if (stSel) stSel.disabled = true;
     window.__idleStage = STAGE; // test hook
     wireAudio();
+    wireTel();
+    document.addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest("[data-goto]") : null; if (b && !b.disabled) { e.preventDefault(); goTo(b.getAttribute("data-goto")); } });
   }
   function wireAudio() { // AAA Phase 4: footer sound controls (per-browser settings, never the save)
     var A = window.InkAudio, box = $("audio-settings"); if (!box) return;
@@ -3554,6 +3612,86 @@
     $("au-music").addEventListener("change", function (e) { A.unlock(); A.set("music", e.target.checked); paint(); });
     paint();
     window.__idleAudio = A; // test hook
+  }
+  /* AAA Phase 5: Combat Breakdown — per-fight telemetry kept in memory (never saved; render-only). */
+  var TEL = window.InkTel || null, TELS = {}, TEL_MODES = ["trib", "nh", "sr", "raid"], TEL_AFTER = { trib: "trib-log", nh: "nh-log", sr: "sr-flog", raid: "raid-log" };
+  var TEL_TITLE = { trib: "Tribulation", nh: "Nine Heavens", sr: "Secret Realm", raid: "Court Raid" }, telLastPaint = 0;
+  function telFight(m) { return m === "trib" ? state.trib.fight : m === "nh" ? state.nh.fight : m === "sr" ? (state.sr && state.sr.run && state.sr.run.fight) || null : m === "raid" ? state.nh.raid : null; }
+  function telRec(m) {
+    var f = telFight(m), r = TELS[m];
+    if (!f) return r || null;
+    if (!r || r.f !== f) {
+      if (r && r.T && (r.T.time > 0 || r.T.dealt > 0)) TELS[m + "$last"] = r; // keep the finished fight for the card
+      r = TELS[m] = { f: f, T: TEL.create({ mode: m }), sig: "" };
+      var J = f.jhs; if (J && J.open > 0 && J.n && m !== "raid") TEL.opener(r.T, J.n, J.open);
+    }
+    return r;
+  }
+  function telHit(x, src, amt, unit) {
+    for (var i = 0; i < TEL_MODES.length; i++) { var m = TEL_MODES[i], f = telFight(m); if (f && (x === f || x === f.cbk)) { TEL.hit(telRec(m).T, src, amt, unit); return; } }
+  }
+  function telTap(ev, S) {
+    var i, s, r;
+    for (i = 0; i < S.length; i++) { s = S[i]; if (TEL_MODES.indexOf(s.mode) < 0 || !s.f) continue; r = telRec(s.mode); if (!r || r.f !== s.f) continue;
+      var f = s.f; TEL.frame(r.T, { foe: s.foeHp, shield: s.shield || 0, foeMax: f.bossMax || f.eMax || f.max || 0, me: s.meHp, meMax: s.meMax, time: f.t }); }
+    for (i = 0; i < (ev || []).length; i++) { var e = ev[i]; if (TEL_MODES.indexOf(e.m) < 0) continue; r = telRec(e.m); if (r) TEL.event(r.T, e); }
+  }
+  function telName(id) { return G.RAID_SK[id] ? G.RAID_SK[id].n : id; }
+  function wireTel() {
+    if (!TEL || !G.telOn) return;
+    G.telOn(telHit);
+    if (FX) FX.telTap = telTap;
+    TEL_MODES.forEach(function (m) {
+      var after = $(TEL_AFTER[m]); if (!after || $("cbd-" + m)) return;
+      var d = document.createElement("details"); d.className = "cbd"; d.id = "cbd-" + m;
+      d.innerHTML = "<summary><span class='cbd-t'><span class='glyph' aria-hidden='true'>析</span> Combat Breakdown <span class='cbd-caret' aria-hidden='true'>▾</span></span><span class='cbd-sum'></span></summary><div class='cbd-body'></div>";
+      after.parentNode.insertBefore(d, after.nextSibling);
+      d.addEventListener("toggle", function () { d._sig = ""; telLastPaint = 0; renderBreakdowns(); });
+    });
+    window.__idleTel = { recs: TELS, summary: function (m) { var r = TELS[m]; return r ? TEL.summary(r.T, telName) : null; } }; // test hook
+  }
+  function telPct(v) { return (v * 100 >= 10 ? Math.round(v * 100) : Math.round(v * 1000) / 10) + "%"; }
+  function renderBreakdowns() {
+    if (!TEL) return;
+    var t = performance.now(); if (t - telLastPaint < 450) return; telLastPaint = t;
+    TEL_MODES.forEach(function (m) {
+      var d = $("cbd-" + m); if (!d || d.offsetParent === null) return;
+      var r = TELS[m], f = telFight(m), live = !!(f && r && r.f === f && !f.done);
+      var S = r ? TEL.summary(r.T, telName) : null, L = TELS[m + "$last"];
+      if (L && L !== r && (!S || (!S.rows.length && S.dur < 1.5))) { S = TEL.summary(L.T, telName); live = false; } // fresh auto-retry: show the fight that just ended
+      var sum, body;
+      if (!S || (!S.total && !S.casts)) {
+        sum = "<span class='muted'>No fight recorded yet</span>";
+        body = "<p class='cbd-empty'><span class='glyph' aria-hidden='true'>析</span> Fight once in the " + TEL_TITLE[m] + " and this shows which skills, elements and allies carried your build — damage, DPS, crits, blocks and heals.</p>";
+      } else {
+        sum = (live ? "<span class='cbd-live'>live</span>" : "") + "<span>Damage <b>" + fmt(S.total) + "</b></span><span><b>" + (S.dur > 0 ? S.dur.toFixed(1) : "0") + "s</b></span><span>DPS <b>" + fmt(S.dps) + "</b></span><span>暴 <b>" + S.crits + "</b></span>";
+        var rows = S.rows.slice(0, 8).map(function (x) {
+          var ic = G.RAID_SK[x.src] ? skIcon(x.src, 24) : "<span class='cbd-gl'>" + (x.src === "basic" ? "擊" : x.src === "dot" ? "毒" : "·") + "</span>";
+          return "<div class='cbd-row'><span class='cbd-ic'>" + ic + "</span><span class='cbd-n'>" + esc(x.n) + "</span><span class='cbd-bar'><i style='width:" + (x.pct * 100).toFixed(1) + "%'></i></span><span class='cbd-v'>" + (x.dmg > 0 ? fmt(x.dmg) + " · " + telPct(x.pct) : "utility") + "</span><span class='cbd-c'>×" + x.casts + "</span></div>";
+        }).join("");
+        var al = S.allies.length ? S.allies.slice(0, 6).map(function (a) {
+          return "<div class='cbd-row cbd-ally'><span class='cbd-ic'><span class='cbd-gl'>伴</span></span><span class='cbd-n'>" + esc(a.n) + "</span><span class='cbd-bar'><i style='width:" + (a.pct * 100).toFixed(1) + "%'></i></span><span class='cbd-v'>" + (a.dmg > 0 ? fmt(a.dmg) + " · " + telPct(a.pct) : "support") + "</span><span class='cbd-c'>" + (a.acts ? a.acts + " sig" : "") + "</span></div>";
+        }).join("") : "<p class='small muted'>" + (m === "raid" ? "No allies in this raid — pick a party in Loadout &amp; build." : "No companion fought here — choose one in the Jianghu.") + " <button type='button' class='btn btn-ghost btn-sm' data-goto='" + (m === "raid" ? "r2build" : "jianghu") + "'>" + (m === "raid" ? "Loadout &amp; build" : "Jianghu") + " →</button></p>";
+        var els = Object.keys(S.els).sort(function (a, b) { return S.els[b] - S.els[a]; }).map(function (k) { return "<span class='cbd-el el-" + k + "'>" + esc(k) + " " + S.els[k] + "</span>"; }).join("");
+        body = "<div class='cbd-grid'><div><h4>Top skills <span class='muted small'>(damage share" + (S.exact ? "" : ", by strike weight") + " · casts)</span></h4>" + (rows || "<p class='small muted'>No skill damage yet.</p>") + "</div>" +
+          "<div><h4>Companion &amp; allies" + (S.allyPct > 0 ? " <span class='muted small'>" + telPct(S.allyPct) + " of damage</span>" : "") + "</h4>" + al +
+          "<div class='cbd-stats'><span>Healed <b>" + fmt(S.healed) + "</b></span><span>Blocked <b>" + fmt(S.blocked) + "</b></span><span>Taken <b>" + fmt(S.taken) + "</b></span><span>Casts <b>" + S.casts + "</b></span></div>" +
+          (els ? "<div class='cbd-els'>" + els + "</div>" : "") + "</div></div>";
+      }
+      var sig = sum + "|" + (d.open ? body : "");
+      if (sig === d._sig) return; d._sig = sig;
+      d.querySelector(".cbd-sum").innerHTML = sum;
+      if (d.open || !d._bodyOnce) { d.querySelector(".cbd-body").innerHTML = body; d._bodyOnce = true; }
+    });
+  }
+  /* AAA Phase 5: one-line empty states jump straight to the fix */
+  function goTo(t) {
+    if (t === "jianghu") { if (visibleTabs().indexOf("jianghu") >= 0) showTab("jianghu"); return; }
+    if (t === "inn") { jhLoc = "inn"; if (visibleTabs().indexOf("jianghu") >= 0) { showTab("jianghu"); renderJianghu(true); } return; }
+    if (t === "roster") { showTab("jianghu"); var ro = $("jh-roster"); if (ro) ro.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (t === "r2build") { if (typeof r2OpenBuild === "function") r2OpenBuild(); return; }
+    if (t === "nh") { goMode("nh"); return; }
+    goMode(t);
   }
   function cbRenderBars() { Object.keys(CB_HOSTS).forEach(cbRenderBar); if (cbBookOpen) cbRenderBook(); }
   // ---- the Combat Book modal (per-mode tabs)
@@ -3572,7 +3710,7 @@
         "<div class='r2-slots'>" + RB.load.map(function (id, i) { var s = G.RAID_SK[id]; return "<div class='r2-slot full r2-role-" + s.role + "'><span class='r2-kk'>" + (i + 1) + "</span><span class='r2-sg'>" + s.g + "</span><span class='small'>" + cbEsc(s.n) + "</span></div>"; }).join("") +
         (RB.ult ? "<div class='r2-slot full r2-ult'><span class='r2-kk'>U</span><span class='r2-sg'>" + G.RAID_SK[RB.ult].g + "</span><span class='small'>" + cbEsc(G.RAID_SK[RB.ult].n) + "</span></div>" : "") + "</div>" +
         "<p class='small'>Party: " + (r.party.length ? r.party.map(function (a) { return cbEsc(G.JH_ALLY_BY_ID[a] ? G.JH_ALLY_BY_ID[a].name : a); }).join(", ") : "<span class='muted'>none</span>") + "</p>" +
-        (G.raidsUnlocked(state) ? "<button type='button' class='btn btn-gold btn-sm' data-cbraid='1'>Open raid loadout &amp; build</button>" : "<p class='hint small'>The Heavenly Court opens after Heaven I.</p>") + "</div>";
+        (G.raidsUnlocked(state) ? "<button type='button' class='btn btn-gold btn-sm' data-cbraid='1'>Open raid loadout &amp; build</button>" : "<p class='hint small'>The Heavenly Court opens after Heaven I of the Nine Heavens. <button type='button' class='btn btn-ghost btn-sm' data-goto='nh'>Nine Heavens →</button></p>") + "</div>";
     } else {
       var L = cbEffLoadout(mode), inh = G.cbInherits(state, mode), slots = G.cbSlotsFor(state, mode), nat = G.CB_NATIVE[mode] || {}, M = G.cbModeSummary(state, mode), ultOk = G.cbUltOk(state, mode);
       var pool = G.RAID_SKILLS.filter(function (x) { return (!cbFilter || x.role === cbFilter) && (!x.bookOnly || mode === "trib" || mode === "def" || sk[x.id]); }).sort(function (a, b) { return (sk[b.id] ? 1 : 0) - (sk[a.id] ? 1 : 0); }).map(function (x) {
